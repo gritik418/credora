@@ -1,4 +1,5 @@
 "use client";
+
 import TaskInfoContent from "@/components/task-info/TaskInfoContent";
 import { ProjectMemberRole } from "@/features/project/project.interface";
 import {
@@ -6,7 +7,6 @@ import {
   TaskPriority,
   TaskStatus,
 } from "@/features/task/task.interface";
-import React from "react";
 
 const TaskInfoScreen = () => {
   const dummyTaskInfo: TaskInfo = {

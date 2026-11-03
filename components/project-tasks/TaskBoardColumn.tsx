@@ -15,7 +15,6 @@ interface Props {
   search: string;
   status: TaskStatus;
   onCreateTask: (status: TaskStatus) => void;
-  onTaskClick: (task: Task) => void;
   onStatusChange: (taskId: string, status: TaskStatus) => void;
 }
 
@@ -25,7 +24,6 @@ const TaskBoardColumn = ({
   search,
   status,
   onCreateTask,
-  onTaskClick,
   onStatusChange,
 }: Props) => {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -188,11 +186,7 @@ const TaskBoardColumn = ({
                   draggingId === task.id ? "opacity-40" : ""
                 }`}
               >
-                <TaskCard
-                  task={task}
-                  onClick={onTaskClick}
-                  onDragStart={setDraggingId}
-                />
+                <TaskCard task={task} onDragStart={setDraggingId} />
               </div>
             ))}
 

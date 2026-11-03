@@ -192,12 +192,11 @@ const ProjectTasksPage = () => {
         {view === "board" ? (
           <TaskBoard
             search={search}
-            onTaskClick={openEditDrawer}
             onCreateTask={openCreateDrawer}
             onStatusChange={handleStatusChange}
           />
         ) : (
-          <TaskList search={search} onTaskClick={openEditDrawer} />
+          <TaskList search={search} />
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/6 pt-4">

@@ -8,10 +8,13 @@ import {
   UserRound,
 } from "lucide-react";
 import { Task, TaskPriority, TaskStatus } from "@/features/task/task.interface";
+import { useAppSelector } from "@/store/hooks";
+import { selectSelectedWorkspace } from "@/features/workspace/workspace.selectors";
+import { selectSelectedProject } from "@/features/project/project.selectors";
+import { useRouter } from "next/navigation";
 
 interface Props {
   task: Task;
-  onClick: (task: Task) => void;
   onDragStart?: (taskId: string) => void;
   compact?: boolean;
 }
@@ -29,21 +32,32 @@ const labelStyles = [
   "border-cyan-400/15 bg-cyan-400/8 text-cyan-300",
 ];
 
-const TaskCard = ({ task, onClick, onDragStart, compact = false }: Props) => {
+const TaskCard = ({ task, onDragStart, compact = false }: Props) => {
+  const project = useAppSelector(selectSelectedProject);
+  const router = useRouter();
+
   const overdue =
     task.dueDate &&
     new Date(`${task.dueDate}T23:59:59`) < new Date() &&
     task.status !== TaskStatus.COMPLETED;
 
+  if (!project) return null;
+
   return (
     <article
       draggable={!compact}
       onDragStart={() => onDragStart?.(task.id)}
-      onClick={() => onClick(task)}
+      onClick={() =>
+        router.push(
+          `/workspace/${project.workspace.slug}/projects/${project.slug}/tasks/${task.id}`,
+        )
+      }
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
-          onClick(task);
+          router.push(
+            `/workspace/${project.workspace.slug}/projects/${project.slug}/tasks/${task.id}`,
+          );
         }
       }}
       role="button"

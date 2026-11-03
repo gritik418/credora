@@ -7,7 +7,6 @@ import TaskBoardColumn from "./TaskBoardColumn";
 
 interface Props {
   search: string;
-  onTaskClick: (task: Task) => void;
   onCreateTask: (defaultStatus: TaskStatus) => void;
   onStatusChange: (taskId: string, status: TaskStatus) => void;
 }
@@ -48,12 +47,7 @@ export const columnStyles: Record<
   },
 };
 
-const TaskBoard = ({
-  search,
-  onTaskClick,
-  onCreateTask,
-  onStatusChange,
-}: Props) => {
+const TaskBoard = ({ search, onCreateTask, onStatusChange }: Props) => {
   const [selectedStatusView, setSelectedStatusView] = useState<TaskStatus[]>([
     TaskStatus.TODO,
     TaskStatus.IN_PROGRESS,
@@ -132,7 +126,6 @@ const TaskBoard = ({
               search={search}
               onStatusChange={onStatusChange}
               onCreateTask={onCreateTask}
-              onTaskClick={onTaskClick}
               status={status}
             />
           );
