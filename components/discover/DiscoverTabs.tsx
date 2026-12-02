@@ -40,7 +40,7 @@ export default function DiscoverTabs({
             key={tab.id}
             type="button"
             onClick={() => onChange(tab.id)}
-            className={`relative flex shrink-0 items-center gap-2.5 px-4 py-4 text-sm transition-colors ${
+            className={`relative cursor-pointer flex shrink-0 items-center gap-2.5 px-4 py-4 text-sm transition-colors ${
               active
                 ? "text-white"
                 : "text-(--org-text-muted) hover:text-(--org-text-secondary)"

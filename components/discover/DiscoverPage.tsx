@@ -20,6 +20,7 @@ import {
   people as initialPeople,
   type DiscoverTab,
 } from "./discover.data";
+import { useDiscoverOrganizationsQuery } from "@/features/discover/discover.api";
 
 export default function DiscoverPage() {
   const [activeTab, setActiveTab] = useState<DiscoverTab>("all");
@@ -27,6 +28,15 @@ export default function DiscoverPage() {
   const [showFilters, setShowFilters] = useState(false);
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [sortBy, setSortBy] = useState<"relevant" | "name">("relevant");
+
+  const { data } = useDiscoverOrganizationsQuery({
+    pagination: {
+      limit: 10,
+      page: 1,
+    },
+  });
+
+  console.log("first", data);
 
   const normalizedSearch = search.trim().toLowerCase();
 
@@ -97,9 +107,8 @@ export default function DiscoverPage() {
   };
 
   return (
-    <main className="org-shell org-background min-h-screen">
+    <main className="org-shell mt-18 org-background min-h-screen">
       <div className="relative mx-auto w-full max-w-[1600px] px-4 pb-12 pt-6 sm:px-6 sm:pt-8 lg:px-8 lg:pt-10">
-        {/* Page heading */}
         <header className="mb-7 flex flex-col justify-between gap-5 sm:mb-9 sm:flex-row sm:items-end">
           <div className="min-w-0">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-indigo-400/15 bg-indigo-500/7 px-3 py-1.5">
@@ -186,7 +195,6 @@ export default function DiscoverPage() {
           )}
         </section>
 
-        {/* Tabs */}
         <div className="mb-7">
           <DiscoverTabs
             activeTab={activeTab}
@@ -196,7 +204,6 @@ export default function DiscoverPage() {
           />
         </div>
 
-        {/* Main content */}
         <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,1fr)_310px]">
           <div className="min-w-0 space-y-9">
             {activeTab === "all" && !isSearching && (
