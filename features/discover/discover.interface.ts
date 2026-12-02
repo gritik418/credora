@@ -2,7 +2,7 @@ import {
   PaginatedResponse,
   PaginationQueryDto,
 } from "@/common/interfaces/pagination.interface";
-import { Organization } from "@/components/discover/discover.data";
+import { Skill } from "../skills/skills.interface";
 
 export interface DiscoverRequestDto {
   searchQuery?: string;
@@ -16,8 +16,46 @@ export interface DiscoverRequestDto {
   sortOrder?: "asc" | "desc";
 }
 
+export interface DiscoveredOrganization {
+  id: string;
+  name: string;
+  description: string;
+  city: string;
+  state: string;
+  country: string;
+  isActive: boolean;
+  logo: string;
+  supportEmail: string;
+  website: string;
+  slug: string;
+}
+
 export interface DiscoverOrganizationsResponseDto {
   success: boolean;
   message: string;
-  data?: PaginatedResponse<Organization[], "organizations">;
+  data?: PaginatedResponse<DiscoveredOrganization[], "organizations">;
+}
+
+export interface People {
+  id: string;
+  name: string;
+  email: string;
+  avatar: string;
+  username: string;
+  profile: {
+    bio: string;
+    headline: string;
+    city: string;
+    state: string;
+    country: string;
+    skills: Skill[];
+    isOpenToWork: boolean;
+    isOpenToCollaborate: boolean;
+  };
+}
+
+export interface DiscoverPeopleResponseDto {
+  success: boolean;
+  message: string;
+  data?: PaginatedResponse<People[], "people">;
 }

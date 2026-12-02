@@ -1,10 +1,10 @@
+import { DiscoveredOrganization } from "@/features/discover/discover.interface";
 import { Building2 } from "lucide-react";
-import type { Organization } from "./discover.data";
 import DiscoverSectionHeader from "./DiscoverSectionHeader";
 import OrganizationCard from "./OrganizationCard";
 
 type OrganizationsSectionProps = {
-  organizations: Organization[];
+  organizations: DiscoveredOrganization[];
   onViewAll?: () => void;
   title?: string;
   description?: string;

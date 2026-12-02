@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { DiscoveredOrganization } from "@/features/discover/discover.interface";
+import { getInitials } from "@/lib/string.utils";
 import {
   ArrowUpRight,
   BadgeCheck,
@@ -9,7 +10,7 @@ import {
   MapPin,
   Users,
 } from "lucide-react";
-import type { Organization } from "./discover.data";
+import { useState } from "react";
 
 const logoStyles = [
   "from-indigo-500/20 to-violet-500/10 text-indigo-300",
@@ -18,7 +19,7 @@ const logoStyles = [
 ];
 
 type OrganizationCardProps = {
-  organization: Organization;
+  organization: DiscoveredOrganization;
 };
 
 export default function OrganizationCard({
@@ -46,7 +47,7 @@ export default function OrganizationCard({
             />
           ) : (
             <span className="text-sm font-bold tracking-wide">
-              {organization.initials}
+              {getInitials(organization.name)}
             </span>
           )}
         </div>
@@ -56,23 +57,23 @@ export default function OrganizationCard({
             <h3 className="truncate text-sm font-semibold text-(--org-text)">
               {organization.name}
             </h3>
-            {organization.verified && (
+            {organization.id && (
               <BadgeCheck size={15} className="shrink-0 text-indigo-400" />
             )}
           </div>
 
           <p className="mt-1 truncate text-xs text-(--org-text-muted)">
-            {organization.industry}
+            {/* {organization.industry} */}
           </p>
 
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-(--org-text-muted)">
             <span className="flex items-center gap-1">
               <Users size={12} />
-              {organization.members} members
+              {/* {organization.members} members */}
             </span>
             <span className="flex items-center gap-1">
               <MapPin size={12} />
-              {organization.location}
+              {organization.city}
             </span>
           </div>
         </div>
@@ -91,14 +92,14 @@ export default function OrganizationCard({
       </p>
 
       <div className="mt-4 flex flex-wrap gap-1.5">
-        {organization.tags.map((tag) => (
+        {/* {organization.tags.map((tag) => (
           <span
             key={tag}
             className="rounded-lg border border-(--org-border) bg-white/2.5 px-2 py-1 text-[10px] text-(--org-text-secondary)"
           >
             {tag}
           </span>
-        ))}
+        ))} */}
       </div>
 
       <div className="mt-4 flex items-center gap-2 border-t border-(--org-border) pt-4">

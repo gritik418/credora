@@ -7,7 +7,7 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import DiscoverSearch from "./DiscoverSearch";
 import DiscoverSidebar from "./DiscoverSidebar";
@@ -15,12 +15,15 @@ import DiscoverTabs from "./DiscoverTabs";
 import OrganizationsSection from "./OrganizationsSection";
 import PeopleSection from "./PeopleSection";
 
+import { type DiscoverTab } from "./discover.data";
 import {
-  organizations as initialOrganizations,
-  people as initialPeople,
-  type DiscoverTab,
-} from "./discover.data";
-import { useDiscoverOrganizationsQuery } from "@/features/discover/discover.api";
+  useDiscoverOrganizationsQuery,
+  useDiscoverPeopleQuery,
+} from "@/features/discover/discover.api";
+import {
+  DiscoveredOrganization,
+  People,
+} from "@/features/discover/discover.interface";
 
 export default function DiscoverPage() {
   const [activeTab, setActiveTab] = useState<DiscoverTab>("all");
@@ -28,71 +31,81 @@ export default function DiscoverPage() {
   const [showFilters, setShowFilters] = useState(false);
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [sortBy, setSortBy] = useState<"relevant" | "name">("relevant");
+  const [people, setPeople] = useState<People[]>([]);
+  const [organizations, setOrganizations] = useState<DiscoveredOrganization[]>(
+    [],
+  );
 
-  const { data } = useDiscoverOrganizationsQuery({
+  const { data: organizationsData } = useDiscoverOrganizationsQuery({
     pagination: {
       limit: 10,
       page: 1,
     },
   });
 
-  console.log("first", data);
+  const { data: peopleData } = useDiscoverPeopleQuery({
+    pagination: {
+      limit: 10,
+      page: 1,
+    },
+    searchQuery: search,
+  });
 
   const normalizedSearch = search.trim().toLowerCase();
 
-  const filteredPeople = useMemo(() => {
-    let result = initialPeople.filter((person) => {
-      const searchable = [
-        person.name,
-        person.username,
-        person.headline,
-        person.location,
-        ...person.skills,
-      ]
-        .join(" ")
-        .toLowerCase();
+  // const filteredPeople = useMemo(() => {
+  //   let result = initialPeople.filter((person) => {
+  //     const searchable = [
+  //       person.name,
+  //       person.username,
+  //       person.headline,
+  //       person.location,
+  //       ...person.skills,
+  //     ]
+  //       .join(" ")
+  //       .toLowerCase();
 
-      const matchesSearch =
-        !normalizedSearch || searchable.includes(normalizedSearch);
+  //     const matchesSearch =
+  //       !normalizedSearch || searchable.includes(normalizedSearch);
 
-      const matchesVerified = !verifiedOnly || person.verified;
+  //     const matchesVerified = !verifiedOnly || person.verified;
 
-      return matchesSearch && matchesVerified;
-    });
+  //     return matchesSearch && matchesVerified;
+  //   });
 
-    if (sortBy === "name") {
-      result = [...result].sort((a, b) => a.name.localeCompare(b.name));
-    }
+  //   if (sortBy === "name") {
+  //     result = [...result].sort((a, b) => a.name.localeCompare(b.name));
+  //   }
 
-    return result;
-  }, [normalizedSearch, verifiedOnly, sortBy]);
+  //   return result;
+  // }, [normalizedSearch, verifiedOnly, sortBy]);
 
-  const filteredOrganizations = useMemo(() => {
-    let result = initialOrganizations.filter((organization) => {
-      const searchable = [
-        organization.name,
-        organization.description,
-        organization.industry,
-        organization.location,
-        ...organization.tags,
-      ]
-        .join(" ")
-        .toLowerCase();
+  // const filteredOrganizations = useMemo(() => {
+  //   let result = organizations.filter((organization) => {
+  //     const searchable = [
+  //       organization.name,
+  //       organization.description,
+  //       organization.industry,
+  //       organization.location,
+  //       ...organization.tags,
+  //     ]
+  //       .join(" ")
+  //       .toLowerCase();
 
-      const matchesSearch =
-        !normalizedSearch || searchable.includes(normalizedSearch);
+  //     const matchesSearch =
+  //       !normalizedSearch || searchable.includes(normalizedSearch);
 
-      const matchesVerified = !verifiedOnly || organization.verified === true;
+  //     const matchesVerified = !verifiedOnly || organization.verified === true;
 
-      return matchesSearch && matchesVerified;
-    });
+  //     return matchesSearch && matchesVerified;
+  //   });
 
-    if (sortBy === "name") {
-      result = [...result].sort((a, b) => a.name.localeCompare(b.name));
-    }
+  //   if (sortBy === "name") {
+  //     result = [...result].sort((a, b) => a.name.localeCompare(b.name));
+  //   }
 
-    return result;
-  }, [normalizedSearch, verifiedOnly, sortBy]);
+  //   return result;
+  // }, [normalizedSearch, verifiedOnly, sortBy]);
 
   const isSearching = normalizedSearch.length > 0;
 
@@ -105,6 +118,18 @@ export default function DiscoverPage() {
     setVerifiedOnly(false);
     setSortBy("relevant");
   };
+
+  useEffect(() => {
+    if (peopleData?.data?.people) {
+      setPeople(peopleData.data.people);
+    }
+  }, [peopleData]);
+
+  useEffect(() => {
+    if (organizationsData?.data?.organizations) {
+      setOrganizations(organizationsData.data.organizations);
+    }
+  }, [organizationsData]);
 
   return (
     <main className="org-shell mt-18 org-background min-h-screen">
@@ -199,8 +224,8 @@ export default function DiscoverPage() {
           <DiscoverTabs
             activeTab={activeTab}
             onChange={setActiveTab}
-            peopleCount={filteredPeople.length}
-            organizationsCount={filteredOrganizations.length}
+            peopleCount={people.length}
+            organizationsCount={organizations.length}
           />
         </div>
 
@@ -244,9 +269,7 @@ export default function DiscoverPage() {
             {activeTab === "all" && (
               <>
                 <PeopleSection
-                  people={
-                    isSearching ? filteredPeople : filteredPeople.slice(0, 4)
-                  }
+                  people={isSearching ? people : people.slice(0, 4)}
                   title={
                     isSearching ? "Matching people" : "People you may know"
                   }
@@ -262,9 +285,7 @@ export default function DiscoverPage() {
 
                 <OrganizationsSection
                   organizations={
-                    isSearching
-                      ? filteredOrganizations
-                      : filteredOrganizations.slice(0, 3)
+                    isSearching ? organizations : organizations.slice(0, 3)
                   }
                   title={
                     isSearching
@@ -283,7 +304,7 @@ export default function DiscoverPage() {
 
             {activeTab === "people" && (
               <PeopleSection
-                people={filteredPeople}
+                people={people}
                 title={isSearching ? "Search results" : "Discover people"}
                 description="Build your network with meaningful professional connections."
               />
@@ -291,7 +312,7 @@ export default function DiscoverPage() {
 
             {activeTab === "organizations" && (
               <OrganizationsSection
-                organizations={filteredOrganizations}
+                organizations={organizations}
                 title={
                   isSearching ? "Search results" : "Discover organizations"
                 }
@@ -300,8 +321,8 @@ export default function DiscoverPage() {
             )}
 
             {isSearching &&
-              filteredPeople.length === 0 &&
-              filteredOrganizations.length === 0 && (
+              people.length === 0 &&
+              organizations.length === 0 && (
                 <div className="org-card flex flex-col items-center px-5 py-14 text-center">
                   <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-(--org-border) bg-white/2.5">
                     <Search size={23} className="text-(--org-text-muted)" />
