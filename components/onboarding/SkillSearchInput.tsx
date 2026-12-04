@@ -47,15 +47,24 @@ const SkillSearchInput = ({ onSelect, searchQuery, setSearchQuery }: Props) => {
 
   useEffect(() => {
     if (suggestionsData?.success) {
-      setSuggestions(suggestionsData.data.skills);
-    } else {
-      setSuggestions([]);
+      setSuggestions((prev) => {
+        const customSkill = prev.find((skill) =>
+          skill.id.startsWith("custom-id-"),
+        );
+
+        return [
+          ...(customSkill ? [customSkill] : []),
+          ...suggestionsData.data.skills,
+        ];
+      });
     }
   }, [suggestionsData]);
 
   useEffect(() => {
     setShowDropdown(searchQuery.trim().length > 0);
   }, [searchQuery]);
+
+  console.log(suggestions);
 
   return (
     <div className="relative">
@@ -64,7 +73,35 @@ const SkillSearchInput = ({ onSelect, searchQuery, setSearchQuery }: Props) => {
 
         <input
           value={searchQuery}
-          onChange={(event) => setSearchQuery(event.target.value)}
+          onChange={(event) => {
+            const value = event.target.value;
+
+            setSearchQuery(value);
+
+            setSuggestions((prev) => {
+              const filtered = prev.filter(
+                (skill) => !skill.id.startsWith("custom-id-"),
+              );
+
+              if (!value.trim()) return filtered;
+
+              const exists = filtered.some(
+                (skill) =>
+                  skill.name.toLowerCase() === value.toLowerCase().trim(),
+              );
+
+              if (exists) return filtered;
+
+              return [
+                {
+                  id: `custom-id-${Date.now()}`,
+                  name: value,
+                  slug: value.toLowerCase().trim().replaceAll(" ", "-"),
+                },
+                ...filtered,
+              ];
+            });
+          }}
           placeholder="Search or add a skill..."
           className="w-full bg-transparent py-3.5 text-sm text-white outline-none placeholder:text-white/20"
         />
