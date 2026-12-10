@@ -23,7 +23,8 @@ import {
   DiscoveredOrganization,
   DiscoveredPersonDto,
 } from "@/features/discover/discover.interface";
-import { type DiscoverTab } from "./discover.data";
+
+export type DiscoverTab = "all" | "people" | "organizations";
 
 export default function DiscoverPage() {
   const [activeTab, setActiveTab] = useState<DiscoverTab>("all");

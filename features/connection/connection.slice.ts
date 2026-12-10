@@ -24,7 +24,7 @@ const connectionSlice = createSlice({
           if (payload?.success && payload?.data?.connections) {
             state.connections = payload.data.connections;
             state.connectedUserIds = payload.data.connections.map(
-              (connection) => connection.userId,
+              (connection) => connection.connection.id,
             );
           } else {
             state.connections = [];
