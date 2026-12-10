@@ -1,10 +1,10 @@
-import { People } from "@/features/discover/discover.interface";
+import { DiscoveredPersonDto } from "@/features/discover/discover.interface";
 import { Users } from "lucide-react";
 import DiscoverSectionHeader from "./DiscoverSectionHeader";
 import PersonCard from "./PersonCard";
 
 type PeopleSectionProps = {
-  people: People[];
+  people: DiscoveredPersonDto[];
   onViewAll?: () => void;
   title?: string;
   description?: string;

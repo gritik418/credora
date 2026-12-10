@@ -7,7 +7,7 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import DiscoverSearch from "./DiscoverSearch";
 import DiscoverSidebar from "./DiscoverSidebar";
@@ -15,15 +15,15 @@ import DiscoverTabs from "./DiscoverTabs";
 import OrganizationsSection from "./OrganizationsSection";
 import PeopleSection from "./PeopleSection";
 
-import { type DiscoverTab } from "./discover.data";
 import {
   useDiscoverOrganizationsQuery,
   useDiscoverPeopleQuery,
 } from "@/features/discover/discover.api";
 import {
   DiscoveredOrganization,
-  People,
+  DiscoveredPersonDto,
 } from "@/features/discover/discover.interface";
+import { type DiscoverTab } from "./discover.data";
 
 export default function DiscoverPage() {
   const [activeTab, setActiveTab] = useState<DiscoverTab>("all");
@@ -31,7 +31,7 @@ export default function DiscoverPage() {
   const [showFilters, setShowFilters] = useState(false);
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [sortBy, setSortBy] = useState<"relevant" | "name">("relevant");
-  const [people, setPeople] = useState<People[]>([]);
+  const [people, setPeople] = useState<DiscoveredPersonDto[]>([]);
   const [organizations, setOrganizations] = useState<DiscoveredOrganization[]>(
     [],
   );
@@ -130,6 +130,8 @@ export default function DiscoverPage() {
       setOrganizations(organizationsData.data.organizations);
     }
   }, [organizationsData]);
+
+  console.log(people);
 
   return (
     <main className="org-shell mt-18 org-background min-h-screen">

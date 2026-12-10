@@ -1,3 +1,5 @@
+import { Skill } from "@/features/skills/skills.interface";
+
 export type DiscoverTab = "all" | "people" | "organizations";
 
 export type Person = {
@@ -8,9 +10,9 @@ export type Person = {
   location: string;
   avatar: string;
   initials: string;
-  skills: string[];
+  skills: Skill[];
   mutualConnections: number;
-  verified?: boolean;
+  isVerified?: boolean;
   connectionStatus: "none" | "pending" | "connected";
 };
 
@@ -28,58 +30,58 @@ export type Organization = {
   tags: string[];
 };
 
-export const people: Person[] = [
-  {
-    id: "1",
-    name: "Aarav Sharma",
-    username: "aaravsharma",
-    headline: "Senior Full Stack Developer at Vercel",
-    location: "Bengaluru, India",
-    avatar: "https://i.pravatar.cc/160?img=12",
-    initials: "AS",
-    skills: ["React", "Next.js", "Node.js"],
-    mutualConnections: 12,
-    verified: true,
-    connectionStatus: "none",
-  },
-  {
-    id: "2",
-    name: "Priya Verma",
-    username: "priyaverma",
-    headline: "Product Designer · Building digital experiences",
-    location: "Delhi, India",
-    avatar: "https://i.pravatar.cc/160?img=47",
-    initials: "PV",
-    skills: ["UI/UX", "Figma", "Design Systems"],
-    mutualConnections: 8,
-    connectionStatus: "none",
-  },
-  {
-    id: "3",
-    name: "Dev Mehta",
-    username: "devmehta",
-    headline: "Software Engineer | Backend & Distributed Systems",
-    location: "Pune, India",
-    avatar: "https://i.pravatar.cc/160?img=33",
-    initials: "DM",
-    skills: ["TypeScript", "PostgreSQL", "Redis"],
-    mutualConnections: 5,
-    verified: true,
-    connectionStatus: "pending",
-  },
-  {
-    id: "4",
-    name: "Ananya Kapoor",
-    username: "ananyakapoor",
-    headline: "Engineering Manager · Helping teams do their best work",
-    location: "Gurugram, India",
-    avatar: "https://i.pravatar.cc/160?img=44",
-    initials: "AK",
-    skills: ["Leadership", "Architecture", "React"],
-    mutualConnections: 16,
-    connectionStatus: "none",
-  },
-];
+// export const people: Person[] = [
+//   {
+//     id: "1",
+//     name: "Aarav Sharma",
+//     username: "aaravsharma",
+//     headline: "Senior Full Stack Developer at Vercel",
+//     location: "Bengaluru, India",
+//     avatar: "https://i.pravatar.cc/160?img=12",
+//     initials: "AS",
+//     skills: ["React", "Next.js", "Node.js"],
+//     mutualConnections: 12,
+//     verified: true,
+//     connectionStatus: "none",
+//   },
+//   {
+//     id: "2",
+//     name: "Priya Verma",
+//     username: "priyaverma",
+//     headline: "Product Designer · Building digital experiences",
+//     location: "Delhi, India",
+//     avatar: "https://i.pravatar.cc/160?img=47",
+//     initials: "PV",
+//     skills: ["UI/UX", "Figma", "Design Systems"],
+//     mutualConnections: 8,
+//     connectionStatus: "none",
+//   },
+//   {
+//     id: "3",
+//     name: "Dev Mehta",
+//     username: "devmehta",
+//     headline: "Software Engineer | Backend & Distributed Systems",
+//     location: "Pune, India",
+//     avatar: "https://i.pravatar.cc/160?img=33",
+//     initials: "DM",
+//     skills: ["TypeScript", "PostgreSQL", "Redis"],
+//     mutualConnections: 5,
+//     verified: true,
+//     connectionStatus: "pending",
+//   },
+//   {
+//     id: "4",
+//     name: "Ananya Kapoor",
+//     username: "ananyakapoor",
+//     headline: "Engineering Manager · Helping teams do their best work",
+//     location: "Gurugram, India",
+//     avatar: "https://i.pravatar.cc/160?img=44",
+//     initials: "AK",
+//     skills: ["Leadership", "Architecture", "React"],
+//     mutualConnections: 16,
+//     connectionStatus: "none",
+//   },
+// ];
 
 export const organizations: Organization[] = [
   {
