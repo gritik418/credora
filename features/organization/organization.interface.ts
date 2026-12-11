@@ -1,8 +1,4 @@
-import {
-  ProjectStatus,
-  ProjectWithWorkspace,
-} from "../project/project.interface";
-import { WorkspaceStatus } from "../workspace/workspace.interface";
+import { ProjectWithWorkspace } from "../project/project.interface";
 import CreateOrganizationDto from "./dto/create-organization.dto";
 
 export interface CreateOrganizationResponseDto {

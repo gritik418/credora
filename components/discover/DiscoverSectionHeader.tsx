@@ -31,7 +31,7 @@ export default function DiscoverSectionHeader({
         <button
           type="button"
           onClick={onAction}
-          className="group flex shrink-0 items-center gap-1.5 text-xs font-medium text-(--org-primary-light) transition hover:text-white sm:text-sm"
+          className="group cursor-pointer flex shrink-0 items-center gap-1.5 text-xs font-medium text-(--org-primary-light) transition hover:text-white sm:text-sm"
         >
           {actionLabel}
           <ArrowRight

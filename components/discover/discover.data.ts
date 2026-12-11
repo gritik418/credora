@@ -1,5 +1,3 @@
-import { Skill } from "@/features/skills/skills.interface";
-
 export type Organization = {
   id: string;
   name: string;

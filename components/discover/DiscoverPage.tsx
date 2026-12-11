@@ -42,6 +42,7 @@ export default function DiscoverPage() {
       limit: 10,
       page: 1,
     },
+    searchQuery: search,
   });
 
   const { data: peopleData } = useDiscoverPeopleQuery({
@@ -53,60 +54,6 @@ export default function DiscoverPage() {
   });
 
   const normalizedSearch = search.trim().toLowerCase();
-
-  // const filteredPeople = useMemo(() => {
-  //   let result = initialPeople.filter((person) => {
-  //     const searchable = [
-  //       person.name,
-  //       person.username,
-  //       person.headline,
-  //       person.location,
-  //       ...person.skills,
-  //     ]
-  //       .join(" ")
-  //       .toLowerCase();
-
-  //     const matchesSearch =
-  //       !normalizedSearch || searchable.includes(normalizedSearch);
-
-  //     const matchesVerified = !verifiedOnly || person.verified;
-
-  //     return matchesSearch && matchesVerified;
-  //   });
-
-  //   if (sortBy === "name") {
-  //     result = [...result].sort((a, b) => a.name.localeCompare(b.name));
-  //   }
-
-  //   return result;
-  // }, [normalizedSearch, verifiedOnly, sortBy]);
-
-  // const filteredOrganizations = useMemo(() => {
-  //   let result = organizations.filter((organization) => {
-  //     const searchable = [
-  //       organization.name,
-  //       organization.description,
-  //       organization.industry,
-  //       organization.location,
-  //       ...organization.tags,
-  //     ]
-  //       .join(" ")
-  //       .toLowerCase();
-
-  //     const matchesSearch =
-  //       !normalizedSearch || searchable.includes(normalizedSearch);
-
-  //     const matchesVerified = !verifiedOnly || organization.verified === true;
-
-  //     return matchesSearch && matchesVerified;
-  //   });
-
-  //   if (sortBy === "name") {
-  //     result = [...result].sort((a, b) => a.name.localeCompare(b.name));
-  //   }
-
-  //   return result;
-  // }, [normalizedSearch, verifiedOnly, sortBy]);
 
   const isSearching = normalizedSearch.length > 0;
 
@@ -131,8 +78,6 @@ export default function DiscoverPage() {
       setOrganizations(organizationsData.data.organizations);
     }
   }, [organizationsData]);
-
-  console.log(people);
 
   return (
     <main className="org-shell mt-18 org-background min-h-screen">
