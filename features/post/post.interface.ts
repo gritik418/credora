@@ -6,40 +6,136 @@ export interface GetPublicPostsResponseDto {
   };
 }
 
+export interface CreatePostResponseDto {
+  success: boolean;
+  message: string;
+  errors?: Record<string, string>;
+  data?: {
+    post: Post;
+  };
+}
+
+export interface CreatePostFormData {
+  type: PostType;
+  content: string;
+  visibility: PostVisibility;
+  commentPermission: PostCommentPermission;
+  project: {
+    title: string;
+    description: string;
+    category: string;
+    field: string;
+    role: string;
+    organizationName: string;
+    collaborators: string;
+    objectives: string;
+    outcomes: string;
+    skills: string;
+    tools: string;
+    contributions: string;
+    startDate: string;
+    endDate: string;
+    isOngoing: boolean;
+    projectUrl: string;
+    repositoryUrl: string;
+  };
+  achievement: {
+    title: string;
+    description: string;
+    category: string;
+    issuer: string;
+    achievementDate: string;
+    field: string;
+    credentialId: string;
+    credentialUrl: string;
+  };
+  media: File[];
+  hashtags: string;
+}
+
 export interface Post {
   id: string;
+  type: PostType;
   content: string | null;
 
   commentPermission: PostCommentPermission;
-
   visibility: PostVisibility;
   status: PostStatus;
 
   authorId: string;
+  author: User;
+
+  project?: PostProject;
+  achievement?: PostAchievement;
 
   media: PostMedia[];
   reactions: PostReaction[];
   comments: PostComment[];
-
   hashtags: PostHashtag[];
-
-  author: User;
 
   publishedAt?: string;
   createdAt: string;
   updatedAt: string;
 }
 
-export enum PostMediaType {
-  IMAGE = "IMAGE",
-  VIDEO = "VIDEO",
-  DOCUMENT = "DOCUMENT",
+export interface PostProject {
+  id: string;
+
+  title: string;
+  description?: string;
+
+  category?: string;
+  field?: string;
+  role?: string;
+
+  organizationName?: string;
+  collaborators: string[];
+
+  objectives?: string;
+  outcomes?: string;
+
+  skills: string[];
+  tools: string[];
+  contributions: string[];
+
+  startDate?: string;
+  endDate?: string;
+  isOngoing: boolean;
+
+  projectUrl?: string;
+  repositoryUrl?: string;
+
+  metadata?: Record<string, unknown>;
+
+  postId: string;
+  post: Post;
+
+  createdAt: string;
+  updatedAt: string;
 }
 
-export enum PostCommentPermission {
-  EVERYONE = "EVERYONE",
-  CONNECTIONS = "CONNECTIONS",
-  NO_ONE = "NO_ONE",
+export interface PostAchievement {
+  id: string;
+
+  title: string;
+  description?: string;
+
+  category?: string;
+  issuer?: string;
+
+  achievementDate?: string;
+
+  field?: string;
+  metadata?: Record<string, unknown>;
+
+  credentialId?: string;
+  credentialUrl?: string;
+
+  postId: string;
+  post: Post;
+
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface PostMedia {
@@ -59,26 +155,6 @@ export interface PostMedia {
   post: Post;
 
   createdAt: string;
-}
-
-export enum PostVisibility {
-  PUBLIC = "PUBLIC",
-  CONNECTIONS = "CONNECTIONS",
-  PRIVATE = "PRIVATE",
-}
-
-export enum PostStatus {
-  DRAFT = "DRAFT",
-  PUBLISHED = "PUBLISHED",
-  ARCHIVED = "ARCHIVED",
-  DELETED = "DELETED",
-}
-
-export enum PostReactionType {
-  LIKE = "LIKE",
-  INSIGHTFUL = "INSIGHTFUL",
-  CELEBRATE = "CELEBRATE",
-  SUPPORT = "SUPPORT",
 }
 
 interface User {
@@ -140,4 +216,42 @@ export interface PostHashtag {
 
   post: Post;
   hashtag: Hashtag;
+}
+
+export enum PostType {
+  POST = "POST",
+  PROJECT = "PROJECT",
+  ACHIEVEMENT = "ACHIEVEMENT",
+}
+
+export enum PostMediaType {
+  IMAGE = "IMAGE",
+  VIDEO = "VIDEO",
+  DOCUMENT = "DOCUMENT",
+}
+
+export enum PostCommentPermission {
+  EVERYONE = "EVERYONE",
+  CONNECTIONS = "CONNECTIONS",
+  NO_ONE = "NO_ONE",
+}
+
+export enum PostVisibility {
+  PUBLIC = "PUBLIC",
+  CONNECTIONS = "CONNECTIONS",
+  PRIVATE = "PRIVATE",
+}
+
+export enum PostStatus {
+  DRAFT = "DRAFT",
+  PUBLISHED = "PUBLISHED",
+  ARCHIVED = "ARCHIVED",
+  DELETED = "DELETED",
+}
+
+export enum PostReactionType {
+  LIKE = "LIKE",
+  INSIGHTFUL = "INSIGHTFUL",
+  CELEBRATE = "CELEBRATE",
+  SUPPORT = "SUPPORT",
 }

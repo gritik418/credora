@@ -1,8 +1,9 @@
 import { createSlice } from "@reduxjs/toolkit";
 import postApi from "./post.api";
+import { Post } from "./post.interface";
 
 interface PostState {
-  publicPosts: any[];
+  publicPosts: Post[];
 }
 
 const initialState: PostState = {

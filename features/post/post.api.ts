@@ -1,5 +1,8 @@
 import baseApi from "@/store/api/base-api";
-import { GetPublicPostsResponseDto } from "./post.interface";
+import {
+  CreatePostResponseDto,
+  GetPublicPostsResponseDto,
+} from "./post.interface";
 
 const postApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -8,10 +11,19 @@ const postApi = baseApi.injectEndpoints({
         url: `/posts`,
         method: "GET",
       }),
+      providesTags: ["Post"],
+    }),
+    createPost: build.mutation<CreatePostResponseDto, FormData>({
+      query: (body) => ({
+        url: "/posts",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Post"],
     }),
   }),
 });
 
-export const { useGetPublicPostsQuery } = postApi;
+export const { useGetPublicPostsQuery, useCreatePostMutation } = postApi;
 
 export default postApi;

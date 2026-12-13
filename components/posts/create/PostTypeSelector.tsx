@@ -1,13 +1,12 @@
 "use client";
 
+import { PostType } from "@/features/post/post.interface";
 import {
   MessageSquareText,
   BriefcaseBusiness,
   Trophy,
   Check,
 } from "lucide-react";
-
-import { PostType } from "./post.types";
 
 interface Props {
   value: PostType;
@@ -16,7 +15,7 @@ interface Props {
 
 const types = [
   {
-    value: "POST",
+    value: PostType.POST,
     label: "Post",
     description: "Share thoughts and updates",
     icon: MessageSquareText,
@@ -24,7 +23,7 @@ const types = [
     active: "border-indigo-500/50 bg-indigo-500/10",
   },
   {
-    value: "PROJECT",
+    value: PostType.PROJECT,
     label: "Project",
     description: "Showcase your work",
     icon: BriefcaseBusiness,
@@ -32,7 +31,7 @@ const types = [
     active: "border-blue-500/50 bg-blue-500/10",
   },
   {
-    value: "ACHIEVEMENT",
+    value: PostType.ACHIEVEMENT,
     label: "Achievement",
     description: "Share your milestones",
     icon: Trophy,
@@ -52,7 +51,7 @@ const PostTypeSelector = ({ value, onChange }: Props) => {
           <button
             key={item.value}
             type="button"
-            onClick={() => onChange(item.value)}
+            onClick={() => onChange(item.value as PostType)}
             className={`relative cursor-pointer flex flex-col items-center gap-2 rounded-xl border p-3 text-center transition ${
               selected
                 ? item.active

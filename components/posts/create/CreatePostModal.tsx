@@ -1,107 +1,182 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import { Send, Save, Loader2 } from "lucide-react";
+import { ZodError } from "zod";
 
 import Dialog from "@/components/ui/Dialog";
-
 import PostForm from "./PostForm";
 
-import { PostFormData, PostType, initialPostData } from "./post.types";
+import {
+  CreatePostFormData,
+  PostCommentPermission,
+  PostStatus,
+  PostType,
+  PostVisibility,
+} from "@/features/post/post.interface";
+
+import CreatePostSchema from "@/features/post/schemas/create-post.schema";
+import {
+  buildCreatePostPayload,
+  createPostFormData,
+  mapZodIssuesToFieldErrors,
+} from "@/features/post/utils/create-post-form-data";
 
 interface Props {
   open: boolean;
   onClose: () => void;
-  onCreate?: (
-    data: PostFormData,
-    status: "PUBLISHED" | "DRAFT",
-  ) => void | Promise<void>;
+  onCreate: (data: FormData, status: PostStatus) => void | Promise<void>;
   initialType?: PostType;
 }
 
-const CreatePostModal = ({
+const createInitialData = (type: PostType): CreatePostFormData => ({
+  type,
+  content: "",
+  visibility: PostVisibility.PUBLIC,
+  commentPermission: PostCommentPermission.EVERYONE,
+  project: {
+    title: "",
+    description: "",
+    category: "",
+    field: "",
+    role: "",
+    organizationName: "",
+    collaborators: "",
+    objectives: "",
+    outcomes: "",
+    skills: "",
+    tools: "",
+    contributions: "",
+    startDate: "",
+    endDate: "",
+    isOngoing: false,
+    projectUrl: "",
+    repositoryUrl: "",
+  },
+  achievement: {
+    title: "",
+    description: "",
+    category: "",
+    issuer: "",
+    achievementDate: "",
+    field: "",
+    credentialId: "",
+    credentialUrl: "",
+  },
+  media: [],
+  hashtags: "",
+});
+
+const CreatePostDialog = ({
   open,
   onClose,
+  initialType = PostType.POST,
   onCreate,
-  initialType = "POST",
 }: Props) => {
-  const [data, setData] = useState<PostFormData>(initialPostData);
+  const formContainerRef = useRef<HTMLDivElement>(null);
+  const [data, setData] = useState<CreatePostFormData>(() =>
+    createInitialData(initialType),
+  );
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [submittedStatus, setSubmittedStatus] = useState<PostStatus | null>(
+    null,
+  );
+
+  const scrollToFirstError = () => {
+    requestAnimationFrame(() => {
+      const firstInvalid = formContainerRef.current?.querySelector<HTMLElement>(
+        '[aria-invalid="true"]',
+      );
+      firstInvalid?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  };
 
   const reset = () => {
-    setData({
-      ...initialPostData,
-      project: { ...initialPostData.project },
-      achievement: { ...initialPostData.achievement },
-      media: [],
-    });
+    setData(createInitialData(initialType));
     setError("");
+    setFieldErrors({});
+    setSubmittedStatus(null);
   };
 
   const handleClose = () => {
     if (loading) return;
+
+    reset();
     onClose();
   };
 
-  const validate = () => {
-    if (data.type === "POST" && !data.content.trim() && !data.media.length) {
-      return "Add some content or an attachment before publishing.";
+  const handleChange = (updatedData: CreatePostFormData) => {
+    setData(updatedData);
+
+    if (submittedStatus !== null) {
+      const result = CreatePostSchema.safeParse(
+        buildCreatePostPayload(updatedData, submittedStatus, true),
+      );
+
+      if (result.success) {
+        setError("");
+        setFieldErrors({});
+      } else {
+        setFieldErrors(mapZodIssuesToFieldErrors(result.error.issues));
+        setError("Please review the highlighted fields.");
+      }
+      return;
     }
 
-    if (data.type === "PROJECT" && !data.project.title.trim()) {
-      return "Please enter a project title.";
-    }
-
-    if (data.type === "ACHIEVEMENT" && !data.achievement.title.trim()) {
-      return "Please enter an achievement title.";
-    }
-
-    if (
-      data.type !== "POST" &&
-      !data.content.trim() &&
-      !data.project.title.trim() &&
-      !data.achievement.title.trim() &&
-      !data.media.length
-    ) {
-      return "Please add some content.";
-    }
-
-    if (
-      data.project.startDate &&
-      data.project.endDate &&
-      !data.project.isOngoing &&
-      new Date(data.project.endDate) < new Date(data.project.startDate)
-    ) {
-      return "Project end date cannot be before its start date.";
-    }
-
-    return "";
+    setError("");
+    setFieldErrors({});
   };
 
-  const handleSubmit = async (status: "PUBLISHED" | "DRAFT") => {
+  const handleSubmit = async (status: PostStatus) => {
     setError("");
+    setFieldErrors({});
+    setSubmittedStatus(status);
 
-    if (status === "PUBLISHED") {
-      const validationError = validate();
+    const validation = CreatePostSchema.safeParse(
+      buildCreatePostPayload(data, status, true),
+    );
 
-      if (validationError) {
-        setError(validationError);
-        return;
-      }
+    if (!validation.success) {
+      setFieldErrors(mapZodIssuesToFieldErrors(validation.error.issues));
+      setError("Please review the highlighted fields.");
+      scrollToFirstError();
+      return;
     }
 
     try {
+      const formData = createPostFormData(data, status);
+
       setLoading(true);
 
-      await onCreate?.(data, status);
+      await onCreate(formData, status);
 
       reset();
       onClose();
-    } catch (error) {
+    } catch (err) {
+      if (err instanceof ZodError) {
+        setFieldErrors(mapZodIssuesToFieldErrors(err.issues));
+        setError("Please review the highlighted fields.");
+        scrollToFirstError();
+        return;
+      }
+
+      if (
+        err &&
+        typeof err === "object" &&
+        "fieldErrors" in err &&
+        err.fieldErrors &&
+        typeof err.fieldErrors === "object"
+      ) {
+        setFieldErrors(err.fieldErrors as Record<string, string>);
+        scrollToFirstError();
+      }
+
       setError(
-        error instanceof Error
-          ? error.message
+        err instanceof Error
+          ? err.message
           : "Something went wrong. Please try again.",
       );
     } finally {
@@ -109,11 +184,6 @@ const CreatePostModal = ({
     }
   };
 
-  useEffect(() => {
-    if (open) {
-      setData((prev) => ({ ...prev, type: initialType }));
-    }
-  }, [open, initialType]);
   return (
     <Dialog
       open={open}
@@ -136,10 +206,14 @@ const CreatePostModal = ({
             <button
               type="button"
               disabled={loading}
-              onClick={() => handleSubmit("DRAFT")}
-              className="flex items-center justify-center gap-2 rounded-xl border border-credora-border px-4 py-2.5 text-sm font-medium text-credora-text-secondary transition hover:bg-white/4 disabled:opacity-50"
+              onClick={() => handleSubmit(PostStatus.DRAFT)}
+              className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-credora-border px-4 py-2.5 text-sm font-medium text-credora-text-secondary transition hover:bg-white/4 disabled:opacity-50"
             >
-              <Save size={16} />
+              {loading ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <Save size={16} />
+              )}
               Save as draft
             </button>
 
@@ -148,7 +222,7 @@ const CreatePostModal = ({
                 type="button"
                 disabled={loading}
                 onClick={handleClose}
-                className="flex-1 rounded-xl px-4 py-2.5 text-sm font-medium text-credora-text-secondary transition hover:bg-white/4 sm:flex-none"
+                className="flex-1 cursor-pointer rounded-xl px-4 py-2.5 text-sm font-medium text-credora-text-secondary transition hover:bg-white/4 sm:flex-none"
               >
                 Cancel
               </button>
@@ -156,8 +230,8 @@ const CreatePostModal = ({
               <button
                 type="button"
                 disabled={loading}
-                onClick={() => handleSubmit("PUBLISHED")}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-credora-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-credora-primary-hover disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+                onClick={() => handleSubmit(PostStatus.PUBLISHED)}
+                className="flex bg-blue-800 hover:bg-blue-700 cursor-pointer flex-1 items-center justify-center gap-2 rounded-xl bg-credora-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-credora-primary-hover disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
               >
                 {loading ? (
                   <Loader2 size={16} className="animate-spin" />
@@ -172,10 +246,29 @@ const CreatePostModal = ({
         </div>
       }
     >
-      <div className="p-5 sm:p-6">
-        <PostForm data={data} onChange={setData} />
+      <div ref={formContainerRef} className="p-5 sm:p-6">
+        <PostForm data={data} onChange={handleChange} errors={fieldErrors} />
       </div>
     </Dialog>
+  );
+};
+
+const CreatePostModal = ({
+  open,
+  onClose,
+  initialType = PostType.POST,
+  onCreate,
+}: Props) => {
+  if (!open) return null;
+
+  return (
+    <CreatePostDialog
+      key={initialType}
+      open={open}
+      onClose={onClose}
+      initialType={initialType}
+      onCreate={onCreate}
+    />
   );
 };
 

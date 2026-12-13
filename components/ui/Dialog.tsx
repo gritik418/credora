@@ -114,7 +114,7 @@ const Dialog = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-credora-text-muted transition hover:bg-white/5 hover:text-credora-text"
+                className="flex cursor-pointer h-8 w-8 shrink-0 items-center justify-center rounded-lg text-credora-text-muted transition hover:bg-white/5 hover:text-credora-text"
               >
                 <X size={18} />
               </button>

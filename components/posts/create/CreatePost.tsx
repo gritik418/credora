@@ -1,26 +1,70 @@
 "use client";
 
-import { useState } from "react";
 import { selectCurrentUser } from "@/features/auth/auth.selectors";
 import { getInitials } from "@/lib/string.utils";
 import { useAppSelector } from "@/store/hooks";
+import { useState } from "react";
 
+import { BriefcaseBusiness, Image as ImageIcon, Trophy } from "lucide-react";
+import { FetchBaseQueryError } from "@reduxjs/toolkit/query";
+import { toast } from "react-toastify";
+
+import { useCreatePostMutation } from "@/features/post/post.api";
 import {
-  BriefcaseBusiness,
-  Image,
-  Lightbulb,
-  Plus,
-  Trophy,
-} from "lucide-react";
-
+  CreatePostResponseDto,
+  PostStatus,
+  PostType,
+} from "@/features/post/post.interface";
 import CreatePostModal from "./CreatePostModal";
-import { PostType, PostFormData } from "./post.types";
+
+const normalizeServerErrors = (
+  errors: unknown,
+): Record<string, string> | undefined => {
+  if (!errors) return undefined;
+
+  if (Array.isArray(errors)) {
+    const mapped: Record<string, string> = {};
+    for (const item of errors) {
+      if (item && typeof item === "object" && "message" in item) {
+        const path = Array.isArray((item as { path?: unknown[] }).path)
+          ? (item as { path: (string | number)[] }).path.join(".")
+          : typeof (item as { field?: unknown }).field === "string"
+            ? (item as { field: string }).field
+            : "";
+        const message = (item as { message?: unknown }).message;
+        if (path && typeof message === "string" && !mapped[path]) {
+          mapped[path] = message;
+        }
+      }
+    }
+    return Object.keys(mapped).length > 0 ? mapped : undefined;
+  }
+
+  if (typeof errors === "object") {
+    const mapped: Record<string, string> = {};
+    const flatten = (obj: Record<string, unknown>, prefix = "") => {
+      for (const [key, val] of Object.entries(obj)) {
+        const fullKey = prefix ? `${prefix}.${key}` : key;
+        if (typeof val === "string" && val) {
+          mapped[fullKey] = val;
+        } else if (val && typeof val === "object" && !Array.isArray(val)) {
+          flatten(val as Record<string, unknown>, fullKey);
+        }
+      }
+    };
+    flatten(errors as Record<string, unknown>);
+    return Object.keys(mapped).length > 0 ? mapped : undefined;
+  }
+
+  return undefined;
+};
 
 const CreatePost = () => {
   const user = useAppSelector(selectCurrentUser);
+  const [createPost, { isLoading }] = useCreatePostMutation();
 
   const [open, setOpen] = useState(false);
-  const [initialType, setInitialType] = useState<PostType>("POST");
+  const [initialType, setInitialType] = useState<PostType>(PostType.POST);
 
   if (!user) return null;
 
@@ -29,14 +73,79 @@ const CreatePost = () => {
     setOpen(true);
   };
 
-  const handleCreate = async (
-    data: PostFormData,
-    status: "PUBLISHED" | "DRAFT",
-  ) => {
-    // Temporary UI implementation.
-    // Connect your create post mutation here later.
-    console.log("Post data:", data);
-    console.log("Post status:", status);
+  const handleCreate = async (data: FormData, status: PostStatus) => {
+    if (isLoading) return;
+
+    try {
+      const result = await createPost(data).unwrap();
+
+      if (result.success) {
+        toast.success(
+          result.message ||
+            (status === PostStatus.DRAFT
+              ? "Post saved as draft."
+              : "Post created successfully."),
+        );
+        return;
+      }
+
+      const message = result.message || "Failed to create post.";
+      toast.error(message);
+      throw new Error(message);
+    } catch (error: unknown) {
+      if (error && typeof error === "object" && "data" in error) {
+        const response = (error as FetchBaseQueryError).data as
+          | (Omit<CreatePostResponseDto, "message"> & {
+              message?: string | string[];
+            })
+          | string
+          | undefined;
+
+        const rawMessage =
+          typeof response === "object" && response !== null
+            ? response.message
+            : response;
+
+        const message = Array.isArray(rawMessage)
+          ? rawMessage[0] || "Something went wrong."
+          : typeof rawMessage === "string" && rawMessage
+            ? rawMessage
+            : "Something went wrong.";
+
+        toast.error(message);
+
+        const err = new Error(message) as Error & {
+          fieldErrors?: Record<string, string>;
+        };
+        const fieldErrors =
+          typeof response === "object" && response !== null
+            ? normalizeServerErrors(response.errors)
+            : undefined;
+        if (fieldErrors) {
+          err.fieldErrors = fieldErrors;
+        }
+        throw err;
+      }
+
+      if (
+        error &&
+        typeof error === "object" &&
+        "status" in error &&
+        (error as FetchBaseQueryError).status === "FETCH_ERROR"
+      ) {
+        const message = "Network Error. Please check your connection.";
+        toast.error(message);
+        throw new Error(message);
+      }
+
+      if (error instanceof Error) {
+        throw error;
+      }
+
+      const message = "Something went wrong.";
+      toast.error(message);
+      throw new Error(message);
+    }
   };
 
   return (
@@ -67,7 +176,7 @@ const CreatePost = () => {
 
             <button
               type="button"
-              onClick={() => openComposer("POST")}
+              onClick={() => openComposer(PostType.POST)}
               className="flex min-h-11 flex-1 items-center rounded-xl border border-credora-border bg-black/20 px-4 text-left text-sm text-credora-text-muted transition hover:border-credora-border-hover hover:bg-white/2.5"
             >
               What are you working on?
@@ -77,7 +186,7 @@ const CreatePost = () => {
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-credora-border pt-4">
             <button
               type="button"
-              onClick={() => openComposer("PROJECT")}
+              onClick={() => openComposer(PostType.PROJECT)}
               className="flex items-center cursor-pointer gap-2 rounded-lg px-3 py-2 text-xs font-medium text-credora-text-secondary transition hover:bg-white/4 hover:text-credora-text"
             >
               <BriefcaseBusiness size={15} className="text-blue-400" />
@@ -86,7 +195,7 @@ const CreatePost = () => {
 
             <button
               type="button"
-              onClick={() => openComposer("ACHIEVEMENT")}
+              onClick={() => openComposer(PostType.ACHIEVEMENT)}
               className="flex items-center cursor-pointer gap-2 rounded-lg px-3 py-2 text-xs font-medium text-credora-text-secondary transition hover:bg-white/4 hover:text-credora-text"
             >
               <Trophy size={15} className="text-amber-500" />
@@ -95,10 +204,10 @@ const CreatePost = () => {
 
             <button
               type="button"
-              onClick={() => openComposer("POST")}
+              onClick={() => openComposer(PostType.POST)}
               className="flex items-center cursor-pointer gap-2 rounded-lg px-3 py-2 text-xs font-medium text-credora-text-secondary transition hover:bg-white/4 hover:text-credora-text"
             >
-              <Image size={15} className="text-indigo-400" />
+              <ImageIcon size={15} className="text-indigo-400" />
               Media
             </button>
           </div>

@@ -25,14 +25,20 @@ const MediaUploader = ({ files, onChange, maxFiles = 10 }: Props) => {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let cancelled = false;
     const items = files.map((file) => ({
       file,
       url: URL.createObjectURL(file),
     }));
 
-    setPreviews(items);
+    Promise.resolve().then(() => {
+      if (!cancelled) {
+        setPreviews(items);
+      }
+    });
 
     return () => {
+      cancelled = true;
       items.forEach((item) => URL.revokeObjectURL(item.url));
     };
   }, [files]);

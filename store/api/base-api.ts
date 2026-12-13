@@ -18,6 +18,7 @@ const baseApi = createApi({
     "Workspace",
     "Project",
     "Task",
+    "Post",
     "ConnectionRequestSend",
     "ConnectionRequestAccept",
     "AcceptOrgInvite",
