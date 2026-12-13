@@ -1,10 +1,10 @@
 "use client";
 
+import { selectPublicPosts } from "@/features/post/post.selectors";
 import { useAppSelector } from "@/store/hooks";
 import CreatePost from "../create/CreatePost";
 import FeedHeader from "./FeedHeader";
-import PostCard from "./PostCard";
-import { selectPublicPosts } from "@/features/post/post.selectors";
+import PostCard from "../card/PostCard";
 
 const PostsMain = () => {
   const posts = useAppSelector(selectPublicPosts);
