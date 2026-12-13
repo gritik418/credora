@@ -1,6 +1,6 @@
 "use client";
 
-import { SlidersHorizontal, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 
 const FeedHeader = () => {
   return (

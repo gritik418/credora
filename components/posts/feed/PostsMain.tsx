@@ -45,7 +45,7 @@ const PostsMain = () => {
   };
 
   return (
-    <section className="mx-auto w-full max-w-180 px-5 py-8">
+    <section className="mx-auto w-full max-w-220 px-5 py-8">
       <FeedHeader />
 
       <CreatePost />

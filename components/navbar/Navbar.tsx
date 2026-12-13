@@ -40,7 +40,7 @@ const Navbar = () => {
       },
       {
         label: "Posts",
-        href: "/posts/feed",
+        href: "/posts",
         icon: <ImagesIcon size={15} />,
       },
       {
