@@ -2,6 +2,7 @@ import baseApi from "@/store/api/base-api";
 import {
   CreatePostResponseDto,
   GetPublicPostsResponseDto,
+  GetTrendingHashtagsResponseDto,
 } from "./post.interface";
 import { PaginationQueryDto } from "@/common/interfaces/pagination.interface";
 
@@ -29,9 +30,18 @@ const postApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Post"],
     }),
+    getTrendingHashtags: build.query<GetTrendingHashtagsResponseDto, void>({
+      query: () => ({
+        url: "/posts/trending-hashtags",
+      }),
+    }),
   }),
 });
 
-export const { useGetPublicPostsQuery, useCreatePostMutation } = postApi;
+export const {
+  useCreatePostMutation,
+  useGetPublicPostsQuery,
+  useGetTrendingHashtagsQuery,
+} = postApi;
 
 export default postApi;

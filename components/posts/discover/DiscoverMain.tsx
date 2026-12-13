@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import DiscoverSearch from "./DiscoverSearch";
 import DiscoverTabs, { DiscoverTab } from "./DiscoverTabs";
-import TrendingHashtags from "./TrendingHashtags";
+import TrendingHashtags from "../TrendingHashtags";
 import DiscoverPosts from "./DiscoverPosts";
 
 const trendingHashtags = [
@@ -33,16 +33,6 @@ const DiscoverMain = () => {
         <DiscoverSearch value={search} onChange={setSearch} />
 
         <DiscoverTabs activeTab={activeTab} onChange={setActiveTab} />
-
-        {!search.trim() && activeTab === "ALL" && (
-          <TrendingHashtags
-            hashtags={trendingHashtags}
-            onSelect={(hashtag) => {
-              setSearch(`#${hashtag}`);
-              setActiveTab("ALL");
-            }}
-          />
-        )}
 
         <section className="space-y-4">
           <div className="flex items-center justify-between">

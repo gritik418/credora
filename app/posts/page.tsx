@@ -1,8 +1,8 @@
 "use client";
 
 import PostsMain from "@/components/posts/feed/PostsMain";
-import PostsRightSidebar from "@/components/posts/feed/PostsRightSidebar";
-import PostsSidebar from "@/components/posts/feed/PostsSidebar";
+import PostsRightSidebar from "@/components/posts/PostsRightSidebar";
+import PostsSidebar from "@/components/posts/PostsSidebar";
 
 const PostsPage = () => {
   return (

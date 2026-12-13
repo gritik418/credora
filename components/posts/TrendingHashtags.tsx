@@ -1,0 +1,54 @@
+"use client";
+
+import { useGetTrendingHashtagsQuery } from "@/features/post/post.api";
+import { TrendingHashtagDto } from "@/features/post/post.interface";
+import { Flame, TrendingUp } from "lucide-react";
+import { useEffect, useState } from "react";
+
+const TrendingHashtags = () => {
+  const [hashtags, setHashtags] = useState<TrendingHashtagDto[]>([]);
+
+  const { data } = useGetTrendingHashtagsQuery();
+
+  useEffect(() => {
+    if (data?.data?.trendingHashtags) {
+      setHashtags(data.data.trendingHashtags);
+    }
+  });
+
+  return (
+    <div className="rounded-2xl border border-post-border bg-post-surface p-5">
+      <div className="flex items-center gap-2">
+        <TrendingUp size={15} className="text-post-blue" />
+
+        <h3 className="text-sm font-semibold text-post-text">
+          Trending skills
+        </h3>
+      </div>
+
+      <div className="mt-4 space-y-3">
+        {hashtags.map((hashtag, index) => (
+          <div key={hashtag.id} className="flex items-center gap-3">
+            <span className="w-4 text-[9px] text-post-text-faint">
+              0{index + 1}
+            </span>
+
+            <div className="flex-1">
+              <p className="text-xs font-medium text-post-text-secondary">
+                {hashtag.name}
+              </p>
+
+              <p className="mt-0.5 text-[9px] text-post-text-faint">
+                {hashtag._count.posts}
+              </p>
+            </div>
+
+            <Flame size={12} className="text-post-warning" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default TrendingHashtags;

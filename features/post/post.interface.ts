@@ -6,12 +6,29 @@ export interface GetPublicPostsResponseDto {
   data?: PaginatedResponse<Post[], "posts">;
 }
 
+export interface GetTrendingHashtagsResponseDto {
+  success: boolean;
+  message: string;
+  data?: {
+    trendingHashtags: TrendingHashtagDto[];
+  };
+}
+
 export interface CreatePostResponseDto {
   success: boolean;
   message: string;
   errors?: Record<string, string>;
   data?: {
     post: Post;
+  };
+}
+
+export interface TrendingHashtagDto {
+  id: string;
+  name: string;
+  slug: string;
+  _count: {
+    posts: number;
   };
 }
 

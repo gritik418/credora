@@ -2,8 +2,8 @@
 
 import DiscoverMain from "@/components/posts/discover/DiscoverMain";
 import PostsMain from "@/components/posts/feed/PostsMain";
-import PostsRightSidebar from "@/components/posts/feed/PostsRightSidebar";
-import PostsSidebar from "@/components/posts/feed/PostsSidebar";
+import PostsRightSidebar from "@/components/posts/PostsRightSidebar";
+import PostsSidebar from "@/components/posts/PostsSidebar";
 
 const PostsDiscoverPage = () => {
   return (

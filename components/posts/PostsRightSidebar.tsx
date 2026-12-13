@@ -1,12 +1,7 @@
 "use client";
 
-import {
-  ArrowUpRight,
-  CheckCircle2,
-  Flame,
-  Plus,
-  TrendingUp,
-} from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Plus } from "lucide-react";
+import TrendingHashtags from "./TrendingHashtags";
 
 const PostsRightSidebar = () => {
   return (
@@ -39,42 +34,7 @@ const PostsRightSidebar = () => {
           </button>
         </div>
 
-        <div className="rounded-2xl border border-post-border bg-post-surface p-5">
-          <div className="flex items-center gap-2">
-            <TrendingUp size={15} className="text-post-blue" />
-
-            <h3 className="text-sm font-semibold text-post-text">
-              Trending skills
-            </h3>
-          </div>
-
-          <div className="mt-4 space-y-3">
-            {[
-              ["React", "1.2k posts"],
-              ["Next.js", "856 posts"],
-              ["TypeScript", "621 posts"],
-              ["Node.js", "578 posts"],
-            ].map(([skill, count], index) => (
-              <div key={skill} className="flex items-center gap-3">
-                <span className="w-4 text-[9px] text-post-text-faint">
-                  0{index + 1}
-                </span>
-
-                <div className="flex-1">
-                  <p className="text-xs font-medium text-post-text-secondary">
-                    #{skill}
-                  </p>
-
-                  <p className="mt-0.5 text-[9px] text-post-text-faint">
-                    {count}
-                  </p>
-                </div>
-
-                <Flame size={12} className="text-post-warning" />
-              </div>
-            ))}
-          </div>
-        </div>
+        <TrendingHashtags />
 
         <div className="rounded-2xl border border-post-border bg-post-surface p-5">
           <div className="flex items-center justify-between">
