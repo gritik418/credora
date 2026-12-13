@@ -1,9 +1,9 @@
+import { PaginatedResponse } from "@/common/interfaces/pagination.interface";
+
 export interface GetPublicPostsResponseDto {
   success: boolean;
   message: string;
-  data: {
-    posts: Post[];
-  };
+  data?: PaginatedResponse<Post[], "posts">;
 }
 
 export interface CreatePostResponseDto {
@@ -163,6 +163,7 @@ interface User {
   email: string;
   username: string;
   avatar: string;
+  isVerified: boolean;
 }
 
 export interface PostReaction {

@@ -113,28 +113,23 @@ const PostCard = ({ post }: Props) => {
               </div>
             )}
 
-            <div className="min-w-0">
+            <div className="min-w-0 flex flex-col items-start justify-center">
               <div className="flex flex-wrap items-center gap-1.5">
                 <h3 className="text-sm font-semibold capitalize text-credora-text">
                   {author.name}
                 </h3>
 
-                <BadgeCheck
-                  size={15}
-                  className="fill-credora-primary text-credora-primary"
-                />
+                {author.isVerified ? (
+                  <BadgeCheck
+                    size={15}
+                    className="fill-credora-primary text-credora-primary"
+                  />
+                ) : null}
               </div>
 
               <p className="truncate text-xs text-credora-text-muted">
                 @{author.username}
               </p>
-
-              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-credora-text-muted">
-                <span>{formattedDate}</span>
-                <span>·</span>
-                <VisibilityIcon size={12} />
-                <span>{visibility.label}</span>
-              </div>
             </div>
           </div>
 
@@ -149,10 +144,6 @@ const PostCard = ({ post }: Props) => {
 
         {/* Post type and status */}
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="rounded-md border border-credora-border bg-credora-surface-elevated px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-credora-text-secondary">
-            {post.type.toLowerCase()}
-          </span>
-
           {post.status !== "PUBLISHED" && (
             <span className="rounded-md bg-amber-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-500">
               {post.status.toLowerCase()}
@@ -210,7 +201,7 @@ const PostCard = ({ post }: Props) => {
         )}
 
         {/* Engagement summary */}
-        <div className="mt-4 flex items-center justify-between gap-3 border-b border-credora-border pb-4">
+        <div className="mt-8 flex items-center justify-between gap-3 border-b border-credora-border pb-4">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             {reactionBreakdown.length > 0 ? (
               reactionBreakdown.map(({ type, count }) => (

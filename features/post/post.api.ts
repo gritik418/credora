@@ -3,14 +3,22 @@ import {
   CreatePostResponseDto,
   GetPublicPostsResponseDto,
 } from "./post.interface";
+import { PaginationQueryDto } from "@/common/interfaces/pagination.interface";
 
 const postApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    getPublicPosts: build.query<GetPublicPostsResponseDto, void>({
-      query: () => ({
-        url: `/posts`,
-        method: "GET",
-      }),
+    getPublicPosts: build.query<GetPublicPostsResponseDto, PaginationQueryDto>({
+      query: (pagination) => {
+        const params = new URLSearchParams();
+        if (pagination?.limit) params.set("limit", pagination.limit.toString());
+        if (pagination?.page) params.set("page", pagination.page.toString());
+
+        return {
+          url: `/posts`,
+          method: "GET",
+          params,
+        };
+      },
       providesTags: ["Post"],
     }),
     createPost: build.mutation<CreatePostResponseDto, FormData>({
