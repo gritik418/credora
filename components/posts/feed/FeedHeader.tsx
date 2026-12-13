@@ -18,11 +18,6 @@ const FeedHeader = () => {
           Work, ideas and achievements from your professional network.
         </p>
       </div>
-
-      <button className="flex items-center gap-2 rounded-lg border border-post-border px-3 py-2 text-[10px] font-medium text-post-text-muted transition hover:border-post-border-hover hover:text-post-text-secondary">
-        <SlidersHorizontal size={13} />
-        Latest
-      </button>
     </div>
   );
 };
