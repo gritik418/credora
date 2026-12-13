@@ -1,7 +1,7 @@
 "use client";
 
 import { useAppSelector } from "@/store/hooks";
-import CreatePost from "./CreatePost";
+import CreatePost from "../create/CreatePost";
 import FeedHeader from "./FeedHeader";
 import PostCard from "./PostCard";
 import { selectPublicPosts } from "@/features/post/post.selectors";
