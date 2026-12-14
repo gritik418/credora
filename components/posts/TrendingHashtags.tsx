@@ -26,7 +26,7 @@ const TrendingHashtags = () => {
         <TrendingUp size={15} className="text-post-blue" />
 
         <h3 className="text-sm font-semibold text-post-text">
-          Trending skills
+          Trending hashtags
         </h3>
       </div>
 

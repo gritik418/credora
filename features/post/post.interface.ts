@@ -109,9 +109,12 @@ export interface Post {
   achievement?: PostAchievement;
 
   media: PostMedia[];
-  reactions: PostReaction[];
-  comments: PostComment[];
   hashtags: PostHashtag[];
+
+  _count: {
+    reactions: number;
+    comments: number;
+  };
 
   publishedAt?: string;
   createdAt: string;

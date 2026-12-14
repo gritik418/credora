@@ -19,10 +19,10 @@ import {
 
 import { getInitials } from "@/lib/string.utils";
 
+import Link from "next/link";
 import AchievementPostContent from "./AchievementPostContent";
 import PostMediaGallery from "./PostMediaGallery";
 import ProjectPostContent from "./ProjectPostContent";
-import Link from "next/link";
 
 interface Props {
   post: Post;
@@ -38,20 +38,8 @@ const reactionLabels: Record<PostReactionType, string> = {
 const PostCard = ({ post }: Props) => {
   const author = post.author;
 
-  const reactionCount = post.reactions?.length ?? 0;
-  const commentCount = post.comments?.length ?? 0;
-
-  const reactionBreakdown = Object.values(PostReactionType)
-    .map((type) => ({
-      type,
-      count: post.reactions?.filter((reaction) => reaction.type === type)
-        .length,
-    }))
-    .filter((item) => item.count > 0);
-
-  const comments = (post.comments ?? [])
-    .filter((comment) => !comment.parentId)
-    .slice(0, 2);
+  const reactionCount = post._count?.reactions ?? 0;
+  const commentCount = post?._count?.comments ?? 0;
 
   return (
     <article
@@ -179,16 +167,10 @@ const PostCard = ({ post }: Props) => {
         {/* Engagement summary */}
         <div className="mt-8 flex items-center justify-between gap-3 border-b border-credora-border pb-4">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            {reactionBreakdown.length > 0 ? (
-              reactionBreakdown.map(({ type, count }) => (
-                <span
-                  key={type}
-                  title={reactionLabels[type]}
-                  className="rounded-md bg-credora-surface-elevated px-2 py-1 text-[11px] text-credora-text-secondary"
-                >
-                  {reactionLabels[type]} {count}
-                </span>
-              ))
+            {reactionCount > 0 ? (
+              <span className="text-xs text-credora-text-muted">
+                {reactionCount} {reactionCount === 1 ? "reaction" : "reactions"}
+              </span>
             ) : (
               <span className="text-xs text-credora-text-muted">
                 Be the first to react
@@ -200,37 +182,6 @@ const PostCard = ({ post }: Props) => {
             {commentCount} {commentCount === 1 ? "comment" : "comments"}
           </span>
         </div>
-
-        {/* Comments preview */}
-        {comments.length > 0 && (
-          <div className="space-y-3 border-b border-credora-border py-4">
-            {comments.map((comment) => (
-              <div key={comment.id} className="flex gap-2.5">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-credora-primary-soft text-[10px] font-semibold text-credora-primary">
-                  {getInitials(comment.author.name)}
-                </div>
-
-                <div className="min-w-0 flex-1 rounded-xl bg-credora-surface-elevated px-3 py-2.5">
-                  <p className="text-xs font-semibold text-credora-text">
-                    {comment.author.name}
-                  </p>
-                  <p className="mt-1 whitespace-pre-line text-xs leading-5 text-credora-text-secondary">
-                    {comment.content}
-                  </p>
-                </div>
-              </div>
-            ))}
-
-            {commentCount > comments.length && (
-              <button
-                type="button"
-                className="text-xs font-medium text-credora-primary-hover hover:text-credora-primary"
-              >
-                View all {commentCount} comments
-              </button>
-            )}
-          </div>
-        )}
 
         {/* Actions */}
         <div className="flex items-center pt-2">
