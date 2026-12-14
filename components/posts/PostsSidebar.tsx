@@ -61,32 +61,6 @@ const PostsSidebar = () => {
             </Link>
           ))}
         </nav>
-
-        <div className="my-6 h-px bg-post-border" />
-
-        <div className="mt-8 rounded-2xl border border-post-border bg-(--post-gradient-surface) p-4">
-          <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-(--post-primary-soft) text-post-primary-light">
-            <Sparkles size={15} />
-          </div>
-
-          <p className="text-xs font-medium text-post-text">
-            Build your identity
-          </p>
-
-          <p className="mt-1.5 text-[10px] leading-5 text-post-text-muted">
-            Add projects and experience to make your professional history
-            stronger.
-          </p>
-
-          <button className="mt-3 text-[10px] font-semibold text-post-primary-light">
-            Complete identity →
-          </button>
-        </div>
-
-        <button className="mt-6 flex w-full items-center gap-3 px-3 text-xs text-(--post-text-faint) transition hover:text-post-text-muted">
-          <Settings size={15} />
-          Settings
-        </button>
       </div>
     </aside>
   );

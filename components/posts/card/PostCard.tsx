@@ -7,26 +7,22 @@ import {
   MoreHorizontal,
   Share2,
   ThumbsUp,
-  Globe2,
-  Users,
-  Lock,
-  ShieldCheck,
 } from "lucide-react";
 import Image from "next/image";
 
 import type { Post } from "@/features/post/post.interface";
 import {
-  PostType,
-  PostVisibility,
-  PostCommentPermission,
+  DiscoverPostsType,
   PostReactionType,
+  PostType,
 } from "@/features/post/post.interface";
 
 import { getInitials } from "@/lib/string.utils";
 
-import ProjectPostContent from "./ProjectPostContent";
 import AchievementPostContent from "./AchievementPostContent";
 import PostMediaGallery from "./PostMediaGallery";
+import ProjectPostContent from "./ProjectPostContent";
+import Link from "next/link";
 
 interface Props {
   post: Post;
@@ -56,12 +52,6 @@ const PostCard = ({ post }: Props) => {
   const comments = (post.comments ?? [])
     .filter((comment) => !comment.parentId)
     .slice(0, 2);
-
-  const formattedDate = new Date(post.createdAt).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
 
   return (
     <article
@@ -167,14 +157,22 @@ const PostCard = ({ post }: Props) => {
         {/* Hashtags */}
         {post.hashtags?.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-x-2 gap-y-1.5">
-            {post.hashtags.map(({ hashtag }) => (
-              <span
-                key={hashtag.id}
-                className="text-xs font-medium text-credora-primary-hover"
-              >
-                #{hashtag.name}
-              </span>
-            ))}
+            {post.hashtags.map(({ hashtag }) => {
+              const params = new URLSearchParams();
+
+              params.set("search", hashtag.name);
+              params.set("type", DiscoverPostsType.HASHTAGS);
+
+              return (
+                <Link
+                  href={`/posts/discover?${params.toString()}`}
+                  key={hashtag.id}
+                  className="text-xs font-medium text-credora-primary-hover"
+                >
+                  #{hashtag.name}
+                </Link>
+              );
+            })}
           </div>
         )}
 

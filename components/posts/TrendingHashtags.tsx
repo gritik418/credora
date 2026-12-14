@@ -1,8 +1,12 @@
 "use client";
 
 import { useGetTrendingHashtagsQuery } from "@/features/post/post.api";
-import { TrendingHashtagDto } from "@/features/post/post.interface";
+import {
+  DiscoverPostsType,
+  TrendingHashtagDto,
+} from "@/features/post/post.interface";
 import { Flame, TrendingUp } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 const TrendingHashtags = () => {
@@ -27,27 +31,38 @@ const TrendingHashtags = () => {
       </div>
 
       <div className="mt-4 space-y-3">
-        {hashtags.map((hashtag, index) => (
-          <div key={hashtag.id} className="flex items-center gap-3">
-            <span className="w-4 text-[9px] text-post-text-faint">
-              0{index + 1}
-            </span>
+        {hashtags.map((hashtag, index) => {
+          const params = new URLSearchParams();
 
-            <div className="flex-1">
-              <p className="text-[14px] font-medium text-post-text-secondary">
-                {hashtag.name.length > 18
-                  ? hashtag.name.slice(0, 18) + "..."
-                  : hashtag.name}
-              </p>
+          params.set("search", hashtag.name);
+          params.set("type", DiscoverPostsType.HASHTAGS);
 
-              <p className="mt-0.5 text-[11px] text-post-text-faint">
-                {hashtag._count.posts} posts
-              </p>
-            </div>
+          return (
+            <Link
+              href={`/posts/discover?${params.toString()}`}
+              key={hashtag.id}
+              className="flex items-center gap-3"
+            >
+              <span className="w-4 text-[9px] text-post-text-faint">
+                0{index + 1}
+              </span>
 
-            <Flame size={12} className="text-post-warning" />
-          </div>
-        ))}
+              <div className="flex-1">
+                <p className="text-[14px] font-medium text-post-text-secondary">
+                  {hashtag.name.length > 18
+                    ? hashtag.name.slice(0, 18) + "..."
+                    : hashtag.name}
+                </p>
+
+                <p className="mt-0.5 text-[11px] text-post-text-faint">
+                  {hashtag._count.posts} posts
+                </p>
+              </div>
+
+              <Flame size={12} className="text-post-warning" />
+            </Link>
+          );
+        })}
       </div>
     </div>
   );

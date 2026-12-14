@@ -1,17 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import DiscoverPosts from "./DiscoverPosts";
 import DiscoverSearch from "./DiscoverSearch";
 import DiscoverTabs from "./DiscoverTabs";
 import { DiscoverPostsType } from "@/features/post/post.interface";
+import { useSearchParams } from "next/navigation";
 
 const DiscoverMain = () => {
+  const searchParams = useSearchParams();
+
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState<DiscoverPostsType>(
     DiscoverPostsType.ALL,
   );
+
+  useEffect(() => {
+    const type = searchParams.get("type");
+    const search = searchParams.get("search");
+
+    setActiveTab((type as DiscoverPostsType) ?? DiscoverPostsType.ALL);
+    setSearch(search || "");
+  }, [searchParams]);
 
   return (
     <main className="mx-auto w-full max-w-220 px-5 py-8">
