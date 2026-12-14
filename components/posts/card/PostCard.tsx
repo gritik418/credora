@@ -32,27 +32,6 @@ interface Props {
   post: Post;
 }
 
-const visibilityConfig = {
-  [PostVisibility.PUBLIC]: {
-    label: "Public",
-    Icon: Globe2,
-  },
-  [PostVisibility.CONNECTIONS]: {
-    label: "Connections",
-    Icon: Users,
-  },
-  [PostVisibility.PRIVATE]: {
-    label: "Only me",
-    Icon: Lock,
-  },
-};
-
-const commentPermissionLabels = {
-  [PostCommentPermission.EVERYONE]: "Everyone can comment",
-  [PostCommentPermission.CONNECTIONS]: "Connections can comment",
-  [PostCommentPermission.NO_ONE]: "Comments disabled",
-};
-
 const reactionLabels: Record<PostReactionType, string> = {
   [PostReactionType.LIKE]: "Like",
   [PostReactionType.INSIGHTFUL]: "Insightful",
@@ -62,8 +41,6 @@ const reactionLabels: Record<PostReactionType, string> = {
 
 const PostCard = ({ post }: Props) => {
   const author = post.author;
-  const visibility = visibilityConfig[post.visibility];
-  const VisibilityIcon = visibility.Icon;
 
   const reactionCount = post.reactions?.length ?? 0;
   const commentCount = post.comments?.length ?? 0;
@@ -71,7 +48,8 @@ const PostCard = ({ post }: Props) => {
   const reactionBreakdown = Object.values(PostReactionType)
     .map((type) => ({
       type,
-      count: post.reactions.filter((reaction) => reaction.type === type).length,
+      count: post.reactions?.filter((reaction) => reaction.type === type)
+        .length,
     }))
     .filter((item) => item.count > 0);
 

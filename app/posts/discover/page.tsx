@@ -1,7 +1,6 @@
 "use client";
 
 import DiscoverMain from "@/components/posts/discover/DiscoverMain";
-import PostsMain from "@/components/posts/feed/PostsMain";
 import PostsRightSidebar from "@/components/posts/PostsRightSidebar";
 import PostsSidebar from "@/components/posts/PostsSidebar";
 

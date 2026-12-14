@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 
-import { useGetPublicPostsQuery } from "@/features/post/post.api";
-import { Post } from "@/features/post/post.interface";
+import { useDiscoverPostsQuery } from "@/features/post/post.api";
+import { DiscoverPostsType, Post } from "@/features/post/post.interface";
 
 import PostCard from "../card/PostCard";
 import PostSkeleton from "../PostSkeleton";
@@ -13,7 +13,7 @@ const LIMIT = 10;
 
 interface Props {
   search: string;
-  activeTab: "ALL" | "POSTS" | "PROJECTS" | "HASHTAGS" | "ACHIEVEMENTS";
+  activeTab: DiscoverPostsType;
 }
 
 const DiscoverPosts = ({ search, activeTab }: Props) => {
@@ -21,8 +21,12 @@ const DiscoverPosts = ({ search, activeTab }: Props) => {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
 
-  const { currentData, isLoading, isFetching, isError } =
-    useGetPublicPostsQuery({ limit: LIMIT, page });
+  const { currentData, isLoading, isFetching, isError } = useDiscoverPostsQuery(
+    {
+      pagination: { page, limit: LIMIT },
+      query: { type: activeTab, search },
+    },
+  );
 
   useEffect(() => {
     if (!currentData?.data) return;
@@ -108,7 +112,11 @@ const DiscoverPosts = ({ search, activeTab }: Props) => {
       dataLength={posts.length}
       next={fetchNextPage}
       hasMore={page < totalPages}
-      loader={<PostSkeleton />}
+      loader={
+        <div className="mt-4">
+          <PostSkeleton />
+        </div>
+      }
       endMessage={
         <p className="py-8 text-center text-xs text-white/35">
           You&apos;ve reached the end.

@@ -1,4 +1,8 @@
-import { PaginatedResponse } from "@/common/interfaces/pagination.interface";
+import {
+  PaginatedResponse,
+  PaginationQueryDto,
+} from "@/common/interfaces/pagination.interface";
+import DiscoverPostsQueryDto from "./dto/discover-posts-query.dto";
 
 export interface GetPublicPostsResponseDto {
   success: boolean;
@@ -23,6 +27,17 @@ export interface CreatePostResponseDto {
   };
 }
 
+export interface GetDiscoverPostsResponseDto {
+  success: boolean;
+  message: string;
+  data?: PaginatedResponse<Post[], "posts">;
+}
+
+export interface DiscoverPostsRequestDto {
+  pagination: PaginationQueryDto;
+  query: DiscoverPostsQueryDto;
+}
+
 export interface TrendingHashtagDto {
   id: string;
   name: string;
@@ -30,6 +45,14 @@ export interface TrendingHashtagDto {
   _count: {
     posts: number;
   };
+}
+
+export enum DiscoverPostsType {
+  ALL = "ALL",
+  POSTS = "POSTS",
+  PROJECTS = "PROJECTS",
+  HASHTAGS = "HASHTAGS",
+  ACHIEVEMENTS = "ACHIEVEMENTS",
 }
 
 export interface CreatePostFormData {

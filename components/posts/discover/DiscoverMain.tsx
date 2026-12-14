@@ -2,21 +2,16 @@
 
 import { useState } from "react";
 
-import DiscoverSearch from "./DiscoverSearch";
-import DiscoverTabs, { DiscoverTab } from "./DiscoverTabs";
-import TrendingHashtags from "../TrendingHashtags";
 import DiscoverPosts from "./DiscoverPosts";
-
-const trendingHashtags = [
-  { id: "1", name: "webdevelopment", postCount: 120 },
-  { id: "2", name: "reactjs", postCount: 98 },
-  { id: "3", name: "opensource", postCount: 76 },
-  { id: "4", name: "typescript", postCount: 64 },
-];
+import DiscoverSearch from "./DiscoverSearch";
+import DiscoverTabs from "./DiscoverTabs";
+import { DiscoverPostsType } from "@/features/post/post.interface";
 
 const DiscoverMain = () => {
   const [search, setSearch] = useState("");
-  const [activeTab, setActiveTab] = useState<DiscoverTab>("ALL");
+  const [activeTab, setActiveTab] = useState<DiscoverPostsType>(
+    DiscoverPostsType.ALL,
+  );
 
   return (
     <main className="mx-auto w-full max-w-220 px-5 py-8">
@@ -37,7 +32,7 @@ const DiscoverMain = () => {
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-white">
-              {search ? "Search results" : "Explore posts"}
+              {search ? "Search results" : `Explore ${activeTab.toLowerCase()}`}
             </h2>
 
             <span className="text-xs text-white/35">

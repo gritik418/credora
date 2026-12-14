@@ -1,23 +1,18 @@
 "use client";
 
-export type DiscoverTab =
-  | "ALL"
-  | "POSTS"
-  | "PROJECTS"
-  | "HASHTAGS"
-  | "ACHIEVEMENTS";
+import { DiscoverPostsType } from "@/features/post/post.interface";
 
 interface Props {
-  activeTab: DiscoverTab;
-  onChange: (tab: DiscoverTab) => void;
+  activeTab: DiscoverPostsType;
+  onChange: (tab: DiscoverPostsType) => void;
 }
 
-const tabs: { label: string; value: DiscoverTab }[] = [
-  { label: "All", value: "ALL" },
-  { label: "Posts", value: "POSTS" },
-  { label: "Projects", value: "PROJECTS" },
-  { label: "Achievements", value: "ACHIEVEMENTS" },
-  { label: "Hashtags", value: "HASHTAGS" },
+const tabs: { label: string; value: DiscoverPostsType }[] = [
+  { label: "All", value: DiscoverPostsType.ALL },
+  { label: "Posts", value: DiscoverPostsType.POSTS },
+  { label: "Projects", value: DiscoverPostsType.PROJECTS },
+  { label: "Achievements", value: DiscoverPostsType.ACHIEVEMENTS },
+  { label: "Hashtags", value: DiscoverPostsType.HASHTAGS },
 ];
 
 const DiscoverTabs = ({ activeTab, onChange }: Props) => {

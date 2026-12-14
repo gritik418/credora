@@ -34,12 +34,14 @@ const TrendingHashtags = () => {
             </span>
 
             <div className="flex-1">
-              <p className="text-xs font-medium text-post-text-secondary">
-                {hashtag.name}
+              <p className="text-[14px] font-medium text-post-text-secondary">
+                {hashtag.name.length > 18
+                  ? hashtag.name.slice(0, 18) + "..."
+                  : hashtag.name}
               </p>
 
-              <p className="mt-0.5 text-[9px] text-post-text-faint">
-                {hashtag._count.posts}
+              <p className="mt-0.5 text-[11px] text-post-text-faint">
+                {hashtag._count.posts} posts
               </p>
             </div>
 
