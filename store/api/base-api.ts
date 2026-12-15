@@ -23,6 +23,7 @@ const baseApi = createApi({
     "ConnectionRequestAccept",
     "AcceptOrgInvite",
     "DeclineOrgInvite",
+    "PostComment",
   ],
 });
 

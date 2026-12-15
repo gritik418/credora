@@ -1,8 +1,30 @@
-import { PaginationQueryDto } from "@/common/interfaces/pagination.interface";
+import {
+  PaginatedResponse,
+  PaginationQueryDto,
+} from "@/common/interfaces/pagination.interface";
+import CreatePostCommentDto from "./dto/create-post-comment.dto";
 
 export interface GetPostCommentsRequestDto {
   postId: string;
   pagination: PaginationQueryDto;
+}
+
+export interface GetPostCommentsResponseDto {
+  success: boolean;
+  message: string;
+  data?: PaginatedResponse<PostComment[], "comments">;
+}
+
+export interface CreatePostCommentRequestDto {
+  postId: string;
+  data: CreatePostCommentDto;
+}
+
+export interface CreatePostCommentResponseDto {
+  success: boolean;
+  message: string;
+  data?: { comment: PostComment };
+  errors?: CreatePostCommentDto;
 }
 
 export interface CommentAuthor {

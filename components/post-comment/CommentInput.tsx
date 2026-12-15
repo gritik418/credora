@@ -21,7 +21,7 @@ export default function CommentInput({
   onSubmit,
   onCancel,
 }: Props) {
-  const [content, setContent] = useState("");
+  const [content, setContent] = useState<string>("");
 
   const handleSubmit = async () => {
     const value = content.trim();

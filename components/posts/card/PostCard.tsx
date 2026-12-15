@@ -19,15 +19,21 @@ import {
 
 import { getInitials } from "@/lib/string.utils";
 
+import CommentsModal from "@/components/post-comment/CommentsModal";
+import { selectCurrentUser } from "@/features/auth/auth.selectors";
+import {
+  useCreateCommentForPostMutation,
+  useGetCommentsForPostQuery,
+} from "@/features/post-comment/post-comment.api";
+import { CreatePostCommentResponseDto } from "@/features/post-comment/post-comment.interface";
+import { useAppSelector } from "@/store/hooks";
+import { FetchBaseQueryError } from "@reduxjs/toolkit/query";
 import Link from "next/link";
+import { useState } from "react";
+import { toast } from "react-toastify";
 import AchievementPostContent from "./AchievementPostContent";
 import PostMediaGallery from "./PostMediaGallery";
 import ProjectPostContent from "./ProjectPostContent";
-import CommentsModal from "@/components/post-comment/CommentsModal";
-import { useState } from "react";
-import { useAppSelector } from "@/store/hooks";
-import { selectCurrentUser } from "@/features/auth/auth.selectors";
-import { useGetCommentsForPostQuery } from "@/features/post-comment/post-comment.api";
 
 interface Props {
   post: Post;
@@ -45,6 +51,8 @@ const LIMIT = 10;
 const PostCard = ({ post }: Props) => {
   const author = post.author;
   const user = useAppSelector(selectCurrentUser);
+  const [createComment, { isLoading: isCommentSubmitting }] =
+    useCreateCommentForPostMutation();
 
   const reactionCount = post._count?.reactions ?? 0;
   const commentCount = post?._count?.comments ?? 0;
@@ -53,20 +61,78 @@ const PostCard = ({ post }: Props) => {
 
   const [showComments, setShowComments] = useState<boolean>(false);
 
-  const { data, isLoading, isFetching } = useGetCommentsForPostQuery({
-    postId: post.id,
-    pagination: {
-      page: 1,
-      limit: LIMIT,
-    },
-  });
-
   const handleCreateComment = async (content: string) => {
-    // Call create comment mutation
+    try {
+      const result = await createComment({
+        postId: post.id,
+        data: {
+          content,
+          parentId: null,
+        },
+      }).unwrap();
+
+      if (result.success) {
+        toast.success(result.message || "Comment added successfully.");
+      } else {
+        toast.error(result.message || "Failed to add comment.");
+      }
+    } catch (error: any) {
+      if ("data" in (error as FetchBaseQueryError)) {
+        const response = (error as FetchBaseQueryError)
+          .data as CreatePostCommentResponseDto;
+
+        if (response.errors) {
+          toast.error(Object.values(response.errors)[0]);
+        } else {
+          toast.error(response.message || "Something went wrong.");
+        }
+        return;
+      }
+
+      if (error.status === "FETCH_ERROR") {
+        toast.error("Network Error. Please check your connection.");
+        return;
+      }
+
+      toast.error(error?.data?.message || "Something went wrong.");
+    }
   };
 
   const handleReply = async (content: string, parentId: string) => {
-    // Call create comment mutation with parentId
+    try {
+      const result = await createComment({
+        postId: post.id,
+        data: {
+          content,
+          parentId,
+        },
+      }).unwrap();
+
+      if (result.success) {
+        toast.success(result.message || "Reply added successfully.");
+      } else {
+        toast.error(result.message || "Failed to add reply.");
+      }
+    } catch (error: any) {
+      if ("data" in (error as FetchBaseQueryError)) {
+        const response = (error as FetchBaseQueryError)
+          .data as CreatePostCommentResponseDto;
+
+        if (response.errors) {
+          toast.error(Object.values(response.errors)[0]);
+        } else {
+          toast.error(response.message || "Something went wrong.");
+        }
+        return;
+      }
+
+      if (error.status === "FETCH_ERROR") {
+        toast.error("Network Error. Please check your connection.");
+        return;
+      }
+
+      toast.error(error?.data?.message || "Something went wrong.");
+    }
   };
 
   if (!user) return null;
@@ -217,7 +283,7 @@ const PostCard = ({ post }: Props) => {
         <div className="flex items-center pt-2">
           <button
             type="button"
-            className="flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-xs font-medium text-credora-text-muted transition hover:bg-white/5 hover:text-credora-primary-hover"
+            className="flex flex-1 items-center cursor-pointer justify-center gap-2 rounded-lg py-2.5 text-xs font-medium text-credora-text-muted transition hover:bg-white/5 hover:text-credora-primary-hover"
           >
             <ThumbsUp size={16} />
             React
@@ -226,7 +292,7 @@ const PostCard = ({ post }: Props) => {
           <button
             type="button"
             onClick={() => setShowComments(true)}
-            className="flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-xs font-medium text-credora-text-muted transition hover:bg-white/5 hover:text-credora-text"
+            className="flex flex-1 items-center cursor-pointer justify-center gap-2 rounded-lg py-2.5 text-xs font-medium text-credora-text-muted transition hover:bg-white/5 hover:text-credora-text"
           >
             <MessageCircle size={16} />
             Comment
@@ -234,7 +300,7 @@ const PostCard = ({ post }: Props) => {
 
           <button
             type="button"
-            className="flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-xs font-medium text-credora-text-muted transition hover:bg-white/5 hover:text-credora-text"
+            className="flex flex-1 items-center cursor-pointer justify-center gap-2 rounded-lg py-2.5 text-xs font-medium text-credora-text-muted transition hover:bg-white/5 hover:text-credora-text"
           >
             <Share2 size={16} />
             Share
@@ -251,13 +317,13 @@ const PostCard = ({ post }: Props) => {
       </div>
 
       <CommentsModal
+        postId={post.id}
         isOpen={showComments}
         onClose={() => setShowComments(false)}
-        comments={comments}
         currentUser={user}
         onCreateComment={handleCreateComment}
         onReply={handleReply}
-        isLoading={isLoading || isFetching}
+        isSubmitting={isCommentSubmitting}
       />
     </article>
   );

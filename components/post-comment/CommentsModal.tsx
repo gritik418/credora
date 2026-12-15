@@ -1,17 +1,20 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { MessageCircle, X } from "lucide-react";
 import CommentInput from "./CommentInput";
 import CommentItem from "./CommentItem";
-import { PostComment } from "@/features/post/post.interface";
-import { CommentAuthor } from "@/features/post-comment/post-comment.interface";
+import {
+  CommentAuthor,
+  PostComment,
+} from "@/features/post-comment/post-comment.interface";
+import { useGetCommentsForPostQuery } from "@/features/post-comment/post-comment.api";
 
 interface Props {
+  postId: string;
   isOpen: boolean;
   onClose: () => void;
 
-  comments: PostComment[];
   currentUser: CommentAuthor;
 
   onCreateComment: (content: string) => Promise<void> | void;
@@ -20,24 +23,36 @@ interface Props {
   onEdit?: (comment: PostComment) => void;
   onDelete?: (comment: PostComment) => void;
 
-  isLoading?: boolean;
   isReplyLoading?: boolean;
   isSubmitting?: boolean;
 }
 
+const LIMIT = 3;
+
 export default function CommentsModal({
+  postId,
   isOpen,
   onClose,
-  comments,
   currentUser,
   onCreateComment,
   onReply,
   onEdit,
   onDelete,
-  isLoading = false,
   isReplyLoading = false,
   isSubmitting = false,
 }: Props) {
+  const [comments, setComments] = useState<PostComment[]>([]);
+  const [totalPages, setTotalPages] = useState<number>(1);
+  const [page, setPage] = useState<number>(1);
+
+  const { data, isLoading } = useGetCommentsForPostQuery({
+    postId: postId,
+    pagination: {
+      page: page,
+      limit: LIMIT,
+    },
+  });
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -54,11 +69,28 @@ export default function CommentsModal({
     };
   }, [isOpen, onClose]);
 
+  useEffect(() => {
+    if (data?.data?.comments) {
+      if (page === 1) {
+        setComments(data.data?.comments ?? []);
+      } else {
+        const uniqueComments = data.data?.comments?.filter(
+          (comment) => !comments.some((c) => c.id === comment.id),
+        );
+
+        setComments((prevComments) => [...prevComments, ...uniqueComments]);
+      }
+    }
+    if (data?.data?.meta?.totalPages) {
+      setTotalPages(data.data.meta.totalPages);
+    }
+  }, [data]);
+
   if (!isOpen) return null;
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-100 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -70,7 +102,7 @@ export default function CommentsModal({
             <h2 className="text-lg font-semibold text-white">Comments</h2>
 
             <p className="mt-0.5 text-xs text-white/40">
-              {comments.length} conversations
+              {comments?.length ?? 0} conversations
             </p>
           </div>
 
@@ -105,7 +137,7 @@ export default function CommentsModal({
               </p>
             </div>
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-6 flex flex-col">
               {comments.map((comment) => (
                 <CommentItem
                   key={comment.id}
@@ -117,6 +149,16 @@ export default function CommentsModal({
                   isReplyLoading={isReplyLoading}
                 />
               ))}
+
+              {totalPages > page && (
+                <button
+                  onClick={() => setPage(page + 1)}
+                  disabled={isLoading}
+                  className="rounded-lg text-sm p-1 cursor-pointer items-center justify-center w-max mx-auto justify-self-center text-white/50 transition hover:bg-white/10 hover:text-white"
+                >
+                  Load more
+                </button>
+              )}
             </div>
           )}
         </div>

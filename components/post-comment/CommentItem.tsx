@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { BadgeCheck, MessageCircle, MoreHorizontal } from "lucide-react";
 import CommentInput from "./CommentInput";
-import { PostComment } from "@/features/post/post.interface";
+import { PostComment } from "@/features/post-comment/post-comment.interface";
 
 interface Props {
   comment: PostComment;
@@ -59,7 +59,7 @@ export default function CommentItem({
 
         {/* Comment content */}
         <div className="min-w-0 flex-1">
-          <div className="rounded-xl bg-white/[0.04] p-3">
+          <div className="rounded-xl bg-white/4 p-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-1.5">
                 <span className="truncate text-sm font-semibold text-white">
@@ -114,7 +114,7 @@ export default function CommentItem({
               </div>
             </div>
 
-            <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-white/80">
+            <p className="mt-2 whitespace-pre-wrap wrap-break-word text-sm leading-relaxed text-white/80">
               {comment.content}
             </p>
           </div>
@@ -153,7 +153,6 @@ export default function CommentItem({
           {showReply && (
             <div className="mt-3">
               <CommentInput
-                author={currentUser}
                 placeholder={`Reply to @${comment.author.username}...`}
                 buttonLabel="Reply"
                 isLoading={isReplyLoading}
