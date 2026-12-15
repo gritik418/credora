@@ -69,6 +69,7 @@ export interface ICurrentUser {
   avatar: string;
   email: string;
   role: UserRole;
+  isVerified: boolean;
   lastLoginAt: string;
   isActive: boolean;
   profile: ICurrentProfile;

@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 
-import type { Post } from "@/features/post/post.interface";
+import type { Post, PostComment } from "@/features/post/post.interface";
 import {
   DiscoverPostsType,
   PostReactionType,
@@ -23,6 +23,11 @@ import Link from "next/link";
 import AchievementPostContent from "./AchievementPostContent";
 import PostMediaGallery from "./PostMediaGallery";
 import ProjectPostContent from "./ProjectPostContent";
+import CommentsModal from "@/components/post-comment/CommentsModal";
+import { useState } from "react";
+import { useAppSelector } from "@/store/hooks";
+import { selectCurrentUser } from "@/features/auth/auth.selectors";
+import { useGetCommentsForPostQuery } from "@/features/post-comment/post-comment.api";
 
 interface Props {
   post: Post;
@@ -35,11 +40,36 @@ const reactionLabels: Record<PostReactionType, string> = {
   [PostReactionType.SUPPORT]: "Support",
 };
 
+const LIMIT = 10;
+
 const PostCard = ({ post }: Props) => {
   const author = post.author;
+  const user = useAppSelector(selectCurrentUser);
 
   const reactionCount = post._count?.reactions ?? 0;
   const commentCount = post?._count?.comments ?? 0;
+
+  const [comments, setComments] = useState<PostComment[]>([]);
+
+  const [showComments, setShowComments] = useState<boolean>(false);
+
+  const { data, isLoading, isFetching } = useGetCommentsForPostQuery({
+    postId: post.id,
+    pagination: {
+      page: 1,
+      limit: LIMIT,
+    },
+  });
+
+  const handleCreateComment = async (content: string) => {
+    // Call create comment mutation
+  };
+
+  const handleReply = async (content: string, parentId: string) => {
+    // Call create comment mutation with parentId
+  };
+
+  if (!user) return null;
 
   return (
     <article
@@ -195,6 +225,7 @@ const PostCard = ({ post }: Props) => {
 
           <button
             type="button"
+            onClick={() => setShowComments(true)}
             className="flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-xs font-medium text-credora-text-muted transition hover:bg-white/5 hover:text-credora-text"
           >
             <MessageCircle size={16} />
@@ -218,6 +249,16 @@ const PostCard = ({ post }: Props) => {
           </button>
         </div>
       </div>
+
+      <CommentsModal
+        isOpen={showComments}
+        onClose={() => setShowComments(false)}
+        comments={comments}
+        currentUser={user}
+        onCreateComment={handleCreateComment}
+        onReply={handleReply}
+        isLoading={isLoading || isFetching}
+      />
     </article>
   );
 };
