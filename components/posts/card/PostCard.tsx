@@ -38,6 +38,7 @@ import {
   useAddPostReactionMutation,
   useRemovePostReactionMutation,
 } from "@/features/post-reaction/post-reaction.api";
+import PostOptionsPortal from "./PostOptionsPortal";
 
 interface Props {
   post: Post;
@@ -281,13 +282,26 @@ const PostCard = ({ post }: Props) => {
             </div>
           </div>
 
-          <button
-            type="button"
-            aria-label="More post options"
-            className="rounded-lg p-2 text-credora-text-muted transition hover:bg-white/5 hover:text-credora-text"
-          >
-            <MoreHorizontal size={19} />
-          </button>
+          <PostOptionsPortal
+            visibility={post.visibility}
+            commentPermission={post.commentPermission}
+            onVisibilityChange={
+              (value) => {}
+              // handleUpdatePost({
+              //   postId: post.id,
+              //   visibility: value,
+              // })
+            }
+            onCommentPermissionChange={
+              (value) => {}
+              // handleUpdatePost({
+              //   postId: post.id,
+              //   commentPermission: value,
+              // })
+            }
+            onArchive={() => {}}
+            onDelete={() => {}}
+          />
         </div>
 
         {/* Post type and status */}
@@ -360,9 +374,15 @@ const PostCard = ({ post }: Props) => {
         <div className="mt-8 flex items-center justify-between gap-3 border-b border-credora-border pb-4">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             {reactionCount > 0 ? (
-              <span className="text-xs text-credora-text-muted">
-                {reactionCount} {reactionCount === 1 ? "reaction" : "reactions"}
-              </span>
+              <div className="flex text-xs text-credora-text-muted">
+                {Object.entries(post.reactions ?? {})
+                  .filter(([_, value]) => value > 0)
+                  .map(([key, value]) => (
+                    <span className="mr-2 flex gap-2 rounded-full bg-gray-100/10 px-2 py-1">
+                      {reactionIcons[key as PostReactionType]} {value}
+                    </span>
+                  ))}
+              </div>
             ) : (
               <span className="text-xs text-credora-text-muted">
                 Be the first to react
@@ -444,6 +464,11 @@ const PostCard = ({ post }: Props) => {
 
           <button
             type="button"
+            onClick={() => {
+              const shareLink = `${process.env.NEXT_PUBLIC_HOST_URL}/posts/${post.id}`;
+              navigator.clipboard.writeText(shareLink);
+              toast.success("Link copied to clipboard.");
+            }}
             className="flex flex-1 items-center cursor-pointer justify-center gap-2 rounded-lg py-2.5 text-xs font-medium text-credora-text-muted transition hover:bg-white/5 hover:text-credora-text"
           >
             <Share2 size={16} />
