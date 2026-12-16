@@ -2,6 +2,8 @@ import baseApi from "@/store/api/base-api";
 import {
   CreatePostCommentRequestDto,
   CreatePostCommentResponseDto,
+  DeletePostCommentRequestDto,
+  DeletePostCommentResponseDto,
   GetPostCommentsRequestDto,
   GetPostCommentsResponseDto,
 } from "./post-comment.interface";
@@ -32,10 +34,23 @@ const postCommentApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["PostComment"],
     }),
+    deleteComment: builder.mutation<
+      DeletePostCommentResponseDto,
+      DeletePostCommentRequestDto
+    >({
+      query: ({ postId, commentId }) => ({
+        url: `/posts/${postId}/comments/${commentId}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["PostComment"],
+    }),
   }),
 });
 
-export const { useGetCommentsForPostQuery, useCreateCommentForPostMutation } =
-  postCommentApi;
+export const {
+  useDeleteCommentMutation,
+  useGetCommentsForPostQuery,
+  useCreateCommentForPostMutation,
+} = postCommentApi;
 
 export default postCommentApi;

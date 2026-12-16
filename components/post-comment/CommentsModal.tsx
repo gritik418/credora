@@ -20,9 +20,6 @@ interface Props {
   onCreateComment: (content: string) => Promise<void> | void;
   onReply: (content: string, parentId: string) => Promise<void> | void;
 
-  onEdit?: (comment: PostComment) => void;
-  onDelete?: (comment: PostComment) => void;
-
   isReplyLoading?: boolean;
   isSubmitting?: boolean;
 }
@@ -36,8 +33,6 @@ export default function CommentsModal({
   currentUser,
   onCreateComment,
   onReply,
-  onEdit,
-  onDelete,
   isReplyLoading = false,
   isSubmitting = false,
 }: Props) {
@@ -140,12 +135,11 @@ export default function CommentsModal({
             <div className="space-y-6 flex flex-col">
               {comments.map((comment) => (
                 <CommentItem
+                  postId={postId}
                   key={comment.id}
                   comment={comment}
                   currentUser={currentUser}
                   onReply={onReply}
-                  onEdit={onEdit}
-                  onDelete={onDelete}
                   isReplyLoading={isReplyLoading}
                 />
               ))}

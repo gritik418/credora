@@ -9,6 +9,16 @@ export interface GetPostCommentsRequestDto {
   pagination: PaginationQueryDto;
 }
 
+export interface DeletePostCommentRequestDto {
+  postId: string;
+  commentId: string;
+}
+
+export interface DeletePostCommentResponseDto {
+  success: boolean;
+  message: string;
+}
+
 export interface GetPostCommentsResponseDto {
   success: boolean;
   message: string;
