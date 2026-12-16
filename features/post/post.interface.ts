@@ -116,6 +116,16 @@ export interface Post {
     comments: number;
   };
 
+  reactions: {
+    [key in PostReactionType]: number;
+  };
+
+  userReaction?: {
+    id: string;
+    type?: PostReactionType;
+    userId: string;
+  };
+
   publishedAt?: string;
   createdAt: string;
   updatedAt: string;

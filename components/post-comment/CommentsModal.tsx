@@ -109,7 +109,7 @@ export default function CommentsModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-2 text-white/50 transition hover:bg-white/10 hover:text-white"
+            className="rounded-full cursor-pointer p-2 text-white/50 transition hover:bg-white/10 hover:text-white"
           >
             <X size={19} />
           </button>

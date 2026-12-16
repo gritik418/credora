@@ -128,14 +128,16 @@ export default function CommentItem({
               })}
             </span>
 
-            <button
-              type="button"
-              onClick={() => setShowReply(!showReply)}
-              className="flex items-center gap-1 text-xs font-medium text-white/50 hover:text-white"
-            >
-              <MessageCircle size={13} />
-              Reply
-            </button>
+            {!comment.parentId ? (
+              <button
+                type="button"
+                onClick={() => setShowReply(!showReply)}
+                className="flex items-center cursor-pointer gap-1 text-xs font-medium text-white/50 hover:text-white"
+              >
+                <MessageCircle size={13} />
+                Reply
+              </button>
+            ) : null}
 
             {hasReplies && (
               <button

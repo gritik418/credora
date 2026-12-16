@@ -2,15 +2,17 @@
 
 import {
   BadgeCheck,
-  Bookmark,
+  Handshake,
+  Lightbulb,
   MessageCircle,
   MoreHorizontal,
+  PartyPopper,
   Share2,
   ThumbsUp,
 } from "lucide-react";
 import Image from "next/image";
 
-import type { Post, PostComment } from "@/features/post/post.interface";
+import type { Post } from "@/features/post/post.interface";
 import {
   DiscoverPostsType,
   PostReactionType,
@@ -21,22 +23,27 @@ import { getInitials } from "@/lib/string.utils";
 
 import CommentsModal from "@/components/post-comment/CommentsModal";
 import { selectCurrentUser } from "@/features/auth/auth.selectors";
-import {
-  useCreateCommentForPostMutation,
-  useGetCommentsForPostQuery,
-} from "@/features/post-comment/post-comment.api";
+import { useCreateCommentForPostMutation } from "@/features/post-comment/post-comment.api";
 import { CreatePostCommentResponseDto } from "@/features/post-comment/post-comment.interface";
 import { useAppSelector } from "@/store/hooks";
 import { FetchBaseQueryError } from "@reduxjs/toolkit/query";
 import Link from "next/link";
 import { useState } from "react";
+import { FcLike } from "react-icons/fc";
 import { toast } from "react-toastify";
 import AchievementPostContent from "./AchievementPostContent";
 import PostMediaGallery from "./PostMediaGallery";
 import ProjectPostContent from "./ProjectPostContent";
+import { useAddPostReactionMutation } from "@/features/post-reaction/post-reaction.api";
 
 interface Props {
   post: Post;
+}
+
+interface ReactionItem {
+  type: PostReactionType;
+  icon: React.ReactNode;
+  label: string;
 }
 
 const reactionLabels: Record<PostReactionType, string> = {
@@ -46,7 +53,35 @@ const reactionLabels: Record<PostReactionType, string> = {
   [PostReactionType.SUPPORT]: "Support",
 };
 
-const LIMIT = 10;
+const reactionIcons: Record<PostReactionType, React.ReactNode> = {
+  [PostReactionType.LIKE]: <FcLike size={16} />,
+  [PostReactionType.INSIGHTFUL]: <Lightbulb color="#e3e305" size={16} />,
+  [PostReactionType.CELEBRATE]: <PartyPopper color="#26c8d4" size={16} />,
+  [PostReactionType.SUPPORT]: <Handshake color="#3ca641" size={16} />,
+};
+
+const reactionItems: ReactionItem[] = [
+  {
+    type: PostReactionType.LIKE,
+    icon: <FcLike />,
+    label: reactionLabels[PostReactionType.LIKE],
+  },
+  {
+    type: PostReactionType.INSIGHTFUL,
+    icon: <Lightbulb color="#e3e305" />,
+    label: reactionLabels[PostReactionType.INSIGHTFUL],
+  },
+  {
+    type: PostReactionType.CELEBRATE,
+    icon: <PartyPopper color="#26c8d4" />,
+    label: reactionLabels[PostReactionType.CELEBRATE],
+  },
+  {
+    type: PostReactionType.SUPPORT,
+    icon: <Handshake color="#3ca641" />,
+    label: reactionLabels[PostReactionType.SUPPORT],
+  },
+];
 
 const PostCard = ({ post }: Props) => {
   const author = post.author;
@@ -54,10 +89,17 @@ const PostCard = ({ post }: Props) => {
   const [createComment, { isLoading: isCommentSubmitting }] =
     useCreateCommentForPostMutation();
 
+  const [addReaction, { isLoading: isReactionSubmitting }] =
+    useAddPostReactionMutation();
+
+  const [selectedReaction, setSelectedReaction] =
+    useState<PostReactionType | null>(null);
+
   const reactionCount = post._count?.reactions ?? 0;
   const commentCount = post?._count?.comments ?? 0;
 
-  const [comments, setComments] = useState<PostComment[]>([]);
+  const [addReactionState, setAddReactionState] =
+    useState<PostReactionType | null>(null);
 
   const [showComments, setShowComments] = useState<boolean>(false);
 
@@ -126,6 +168,30 @@ const PostCard = ({ post }: Props) => {
         return;
       }
 
+      if (error.status === "FETCH_ERROR") {
+        toast.error("Network Error. Please check your connection.");
+        return;
+      }
+
+      toast.error(error?.data?.message || "Something went wrong.");
+    }
+  };
+
+  const handleReaction = async (reactionType: PostReactionType) => {
+    try {
+      if (!reactionType) return;
+
+      const result = await addReaction({
+        postId: post.id,
+        data: { type: reactionType },
+      }).unwrap();
+
+      if (result.success) {
+        setAddReactionState(reactionType);
+      } else {
+        toast.error(result.message || "Failed to add reaction.");
+      }
+    } catch (error: any) {
       if (error.status === "FETCH_ERROR") {
         toast.error("Network Error. Please check your connection.");
         return;
@@ -281,13 +347,46 @@ const PostCard = ({ post }: Props) => {
 
         {/* Actions */}
         <div className="flex items-center pt-2">
-          <button
-            type="button"
-            className="flex flex-1 items-center cursor-pointer justify-center gap-2 rounded-lg py-2.5 text-xs font-medium text-credora-text-muted transition hover:bg-white/5 hover:text-credora-primary-hover"
-          >
-            <ThumbsUp size={16} />
-            React
-          </button>
+          {/* Reaction popup */}
+          <div className="group/reaction relative flex flex-1 justify-center">
+            <button
+              type="button"
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg py-2.5 text-xs font-medium text-credora-text-muted transition hover:bg-white/5 hover:text-credora-primary-hover"
+            >
+              {addReactionState ? (
+                reactionIcons[addReactionState]
+              ) : post.userReaction?.type ? (
+                reactionIcons[post.userReaction?.type]
+              ) : (
+                <ThumbsUp size={16} />
+              )}
+              {addReactionState
+                ? reactionLabels[addReactionState]
+                : post.userReaction?.type
+                  ? reactionLabels[post.userReaction?.type]
+                  : "React"}
+            </button>
+
+            {/* Reaction popup */}
+            <div className="bg-black rounded-full pointer-events-none absolute bottom-full left-1/2 z-50 -translate-x-1/2 opacity-0 transition-all duration-200 group-hover/reaction:visible group-hover/reaction:pointer-events-auto group-hover/reaction:opacity-100">
+              {/* Hover bridge */}
+              <div className="pt-2">
+                <div className="flex items-center gap-1 rounded-full border border-credora-border bg-credora-card p-2 shadow-xl">
+                  {reactionItems.map((reaction) => (
+                    <button
+                      key={reaction.type}
+                      type="button"
+                      title={reaction.label}
+                      onClick={() => handleReaction(reaction.type)}
+                      className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-xl transition hover:-translate-y-1 hover:scale-125 hover:bg-white/5"
+                    >
+                      {reaction.icon}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
 
           <button
             type="button"
@@ -304,14 +403,6 @@ const PostCard = ({ post }: Props) => {
           >
             <Share2 size={16} />
             Share
-          </button>
-
-          <button
-            type="button"
-            aria-label="Bookmark post"
-            className="rounded-lg p-2.5 text-credora-text-muted transition hover:bg-white/5 hover:text-credora-text"
-          >
-            <Bookmark size={16} />
           </button>
         </div>
       </div>
