@@ -1,13 +1,14 @@
 import baseApi from "@/store/api/base-api";
 import {
   AddPostReactionRequestDto,
-  AddPostReactionResponseDto,
+  PostReactionResponseDto,
+  RemovePostReactionRequestDto,
 } from "./post-reaction.interface";
 
 const postReactionApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     addPostReaction: builder.mutation<
-      AddPostReactionResponseDto,
+      PostReactionResponseDto,
       AddPostReactionRequestDto
     >({
       query: ({ postId, data }) => ({
@@ -16,9 +17,19 @@ const postReactionApi = baseApi.injectEndpoints({
         body: data,
       }),
     }),
+    removePostReaction: builder.mutation<
+      PostReactionResponseDto,
+      RemovePostReactionRequestDto
+    >({
+      query: ({ postId }) => ({
+        url: `/post-reaction/${postId}`,
+        method: "DELETE",
+      }),
+    }),
   }),
 });
 
-export const { useAddPostReactionMutation } = postReactionApi;
+export const { useAddPostReactionMutation, useRemovePostReactionMutation } =
+  postReactionApi;
 
 export default postReactionApi;

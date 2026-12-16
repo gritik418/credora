@@ -5,11 +5,11 @@ export interface AddPostReactionRequestDto {
   data: AddPostReactionDto;
 }
 
-export interface DeletePostReactionRequestDto {
-  postId: string;
-}
-
-export interface AddPostReactionResponseDto {
+export interface PostReactionResponseDto {
   success: boolean;
   message: string;
+}
+
+export interface RemovePostReactionRequestDto {
+  postId: string;
 }

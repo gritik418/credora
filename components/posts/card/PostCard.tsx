@@ -34,7 +34,10 @@ import { toast } from "react-toastify";
 import AchievementPostContent from "./AchievementPostContent";
 import PostMediaGallery from "./PostMediaGallery";
 import ProjectPostContent from "./ProjectPostContent";
-import { useAddPostReactionMutation } from "@/features/post-reaction/post-reaction.api";
+import {
+  useAddPostReactionMutation,
+  useRemovePostReactionMutation,
+} from "@/features/post-reaction/post-reaction.api";
 
 interface Props {
   post: Post;
@@ -92,14 +95,16 @@ const PostCard = ({ post }: Props) => {
   const [addReaction, { isLoading: isReactionSubmitting }] =
     useAddPostReactionMutation();
 
-  const [selectedReaction, setSelectedReaction] =
-    useState<PostReactionType | null>(null);
+  const [removeReaction, { isLoading: isRemovingReaction }] =
+    useRemovePostReactionMutation();
 
   const reactionCount = post._count?.reactions ?? 0;
   const commentCount = post?._count?.comments ?? 0;
 
   const [addReactionState, setAddReactionState] =
     useState<PostReactionType | null>(null);
+
+  const [isRemovedReaction, setIsRemovedReaction] = useState<boolean>(false);
 
   const [showComments, setShowComments] = useState<boolean>(false);
 
@@ -188,8 +193,33 @@ const PostCard = ({ post }: Props) => {
 
       if (result.success) {
         setAddReactionState(reactionType);
+        setIsRemovedReaction(false);
       } else {
         toast.error(result.message || "Failed to add reaction.");
+      }
+    } catch (error: any) {
+      if (error.status === "FETCH_ERROR") {
+        toast.error("Network Error. Please check your connection.");
+        return;
+      }
+
+      toast.error(error?.data?.message || "Something went wrong.");
+    }
+  };
+
+  const handleRemoveReaction = async () => {
+    try {
+      setIsRemovedReaction(false);
+      if (!addReactionState && !post.userReaction?.type) return;
+
+      const result = await removeReaction({
+        postId: post.id,
+      }).unwrap();
+
+      if (result.success) {
+        setIsRemovedReaction(true);
+      } else {
+        toast.error(result.message || "Failed to remove reaction.");
       }
     } catch (error: any) {
       if (error.status === "FETCH_ERROR") {
@@ -351,20 +381,35 @@ const PostCard = ({ post }: Props) => {
           <div className="group/reaction relative flex flex-1 justify-center">
             <button
               type="button"
+              disabled={isRemovingReaction || isReactionSubmitting}
+              onClick={() => {
+                if (
+                  (addReactionState !== null ||
+                    post.userReaction?.type !== null) &&
+                  !isRemovedReaction
+                ) {
+                  handleRemoveReaction();
+                }
+              }}
               className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg py-2.5 text-xs font-medium text-credora-text-muted transition hover:bg-white/5 hover:text-credora-primary-hover"
             >
-              {addReactionState ? (
+              {isRemovedReaction ? (
+                <ThumbsUp size={16} />
+              ) : addReactionState ? (
                 reactionIcons[addReactionState]
               ) : post.userReaction?.type ? (
                 reactionIcons[post.userReaction?.type]
               ) : (
                 <ThumbsUp size={16} />
               )}
-              {addReactionState
-                ? reactionLabels[addReactionState]
-                : post.userReaction?.type
-                  ? reactionLabels[post.userReaction?.type]
-                  : "React"}
+
+              {isRemovedReaction
+                ? "React"
+                : addReactionState
+                  ? reactionLabels[addReactionState]
+                  : post.userReaction?.type
+                    ? reactionLabels[post.userReaction?.type]
+                    : "React"}
             </button>
 
             {/* Reaction popup */}
