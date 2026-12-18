@@ -8,7 +8,6 @@ import {
   Lock,
   MessageCircle,
   MoreVerticalIcon,
-  Pencil,
   Trash2,
   Users,
   X,
@@ -292,7 +291,7 @@ export default function PostOptionsPortal({
               <button
                 type="button"
                 onClick={() => setSubmenu("visibility")}
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-white/5"
+                className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-white/5"
               >
                 <Globe size={17} className="text-white/60" />
                 <div className="min-w-0 flex-1">
@@ -340,7 +339,7 @@ export default function PostOptionsPortal({
               <button
                 type="button"
                 onClick={() => setSubmenu("comments")}
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-white/5"
+                className="flex cursor-pointer w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-white/5"
               >
                 <MessageCircle size={17} className="text-white/60" />
                 <div className="min-w-0 flex-1">

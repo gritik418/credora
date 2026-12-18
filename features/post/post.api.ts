@@ -6,9 +6,11 @@ import {
   GetDiscoverPostsResponseDto,
   GetPublicPostsResponseDto,
   GetTrendingHashtagsResponseDto,
+  UpdateCommentPermissionRequestDto,
   UpdatePostVisibilityRequestDto,
 } from "./post.interface";
 import { PaginationQueryDto } from "@/common/interfaces/pagination.interface";
+import UpdateCommentPermissionSchema from "./schemas/update-comment-permission.schema";
 
 const postApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -78,6 +80,17 @@ const postApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Post"],
     }),
+    updateCommentPermission: build.mutation<
+      BasePostResponseDto,
+      UpdateCommentPermissionRequestDto
+    >({
+      query: ({ postId, data }) => ({
+        url: `/posts/${postId}/comment-permission`,
+        method: "PATCH",
+        body: data,
+      }),
+      invalidatesTags: ["Post"],
+    }),
   }),
 });
 
@@ -89,6 +102,7 @@ export const {
   useMovePostToTrashMutation,
   useGetTrendingHashtagsQuery,
   useUpdatePostVisibilityMutation,
+  useUpdateCommentPermissionMutation,
 } = postApi;
 
 export default postApi;

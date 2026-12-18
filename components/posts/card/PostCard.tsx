@@ -12,7 +12,11 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 
-import type { Post, PostVisibility } from "@/features/post/post.interface";
+import type {
+  Post,
+  PostCommentPermission,
+  PostVisibility,
+} from "@/features/post/post.interface";
 import {
   DiscoverPostsType,
   PostReactionType,
@@ -42,6 +46,7 @@ import PostOptionsPortal from "./PostOptionsPortal";
 import {
   useArchivePostMutation,
   useMovePostToTrashMutation,
+  useUpdateCommentPermissionMutation,
   useUpdatePostVisibilityMutation,
 } from "@/features/post/post.api";
 
@@ -107,6 +112,7 @@ const PostCard = ({ post }: Props) => {
   const [movePostToTrash] = useMovePostToTrashMutation();
   const [archivePost] = useArchivePostMutation();
   const [updatePostVisibility] = useUpdatePostVisibilityMutation();
+  const [updateCommentPermission] = useUpdateCommentPermissionMutation();
 
   const reactionCount = post._count?.reactions ?? 0;
   const commentCount = post?._count?.comments ?? 0;
@@ -312,6 +318,35 @@ const PostCard = ({ post }: Props) => {
     }
   };
 
+  const handleUpdateCommentPermission = async (
+    postId: string,
+    commentPermission: PostCommentPermission,
+  ) => {
+    try {
+      if (!postId) return;
+
+      const result = await updateCommentPermission({
+        postId,
+        data: { commentPermission },
+      }).unwrap();
+
+      if (result.success) {
+        toast.success(
+          result.message || "Comment permission updated successfully.",
+        );
+      } else {
+        toast.error(result.message || "Failed to update comment permission.");
+      }
+    } catch (error: any) {
+      if (error.status === "FETCH_ERROR") {
+        toast.error("Network Error. Please check your connection.");
+        return;
+      }
+
+      toast.error(error?.data?.message || "Something went wrong.");
+    }
+  };
+
   if (!user) return null;
 
   return (
@@ -369,13 +404,9 @@ const PostCard = ({ post }: Props) => {
               onVisibilityChange={(value) => {
                 handleUpdatePostVisibility(post.id, value);
               }}
-              onCommentPermissionChange={
-                (value) => {}
-                // handleUpdatePost({
-                //   postId: post.id,
-                //   commentPermission: value,
-                // })
-              }
+              onCommentPermissionChange={(value) => {
+                handleUpdateCommentPermission(post.id, value);
+              }}
               onArchive={() => handleArchive(post.id)}
               onMoveToTrash={() => handleMoveToTrash(post.id)}
             />
@@ -559,6 +590,8 @@ const PostCard = ({ post }: Props) => {
       </div>
 
       <CommentsModal
+        authorId={post.authorId}
+        commentPermission={post.commentPermission}
         postId={post.id}
         isOpen={showComments}
         onClose={() => setShowComments(false)}
