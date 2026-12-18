@@ -40,6 +40,12 @@ export interface GetDiscoverPostsResponseDto {
   data?: PaginatedResponse<Post[], "posts">;
 }
 
+export interface GetNetworkPostsResponseDto {
+  success: boolean;
+  message: string;
+  data?: PaginatedResponse<Post[], "posts">;
+}
+
 export interface DiscoverPostsRequestDto {
   pagination: PaginationQueryDto;
   query: DiscoverPostsQueryDto;

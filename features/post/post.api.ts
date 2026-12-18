@@ -4,6 +4,7 @@ import {
   CreatePostResponseDto,
   DiscoverPostsRequestDto,
   GetDiscoverPostsResponseDto,
+  GetNetworkPostsResponseDto,
   GetPublicPostsResponseDto,
   GetTrendingHashtagsResponseDto,
   UpdateCommentPermissionRequestDto,
@@ -22,6 +23,23 @@ const postApi = baseApi.injectEndpoints({
 
         return {
           url: `/posts`,
+          method: "GET",
+          params,
+        };
+      },
+      providesTags: ["Post"],
+    }),
+    getNetworkPosts: build.query<
+      GetNetworkPostsResponseDto,
+      PaginationQueryDto
+    >({
+      query: (pagination) => {
+        const params = new URLSearchParams();
+        if (pagination?.limit) params.set("limit", pagination.limit.toString());
+        if (pagination?.page) params.set("page", pagination.page.toString());
+
+        return {
+          url: `/posts/network`,
           method: "GET",
           params,
         };
@@ -99,6 +117,7 @@ export const {
   useCreatePostMutation,
   useGetPublicPostsQuery,
   useArchivePostMutation,
+  useGetNetworkPostsQuery,
   useMovePostToTrashMutation,
   useGetTrendingHashtagsQuery,
   useUpdatePostVisibilityMutation,
