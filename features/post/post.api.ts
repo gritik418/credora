@@ -6,6 +6,7 @@ import {
   GetDiscoverPostsResponseDto,
   GetPublicPostsResponseDto,
   GetTrendingHashtagsResponseDto,
+  UpdatePostVisibilityRequestDto,
 } from "./post.interface";
 import { PaginationQueryDto } from "@/common/interfaces/pagination.interface";
 
@@ -66,6 +67,17 @@ const postApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Post"],
     }),
+    updatePostVisibility: build.mutation<
+      BasePostResponseDto,
+      UpdatePostVisibilityRequestDto
+    >({
+      query: ({ postId, data }) => ({
+        url: `/posts/${postId}/visibility`,
+        method: "PATCH",
+        body: data,
+      }),
+      invalidatesTags: ["Post"],
+    }),
   }),
 });
 
@@ -76,6 +88,7 @@ export const {
   useArchivePostMutation,
   useMovePostToTrashMutation,
   useGetTrendingHashtagsQuery,
+  useUpdatePostVisibilityMutation,
 } = postApi;
 
 export default postApi;

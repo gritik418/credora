@@ -3,6 +3,7 @@ import {
   PaginationQueryDto,
 } from "@/common/interfaces/pagination.interface";
 import DiscoverPostsQueryDto from "./dto/discover-posts-query.dto";
+import UpdatePostVisibilityDto from "./dto/update-post-visibility.dto";
 
 export interface BasePostResponseDto {
   success: boolean;
@@ -41,6 +42,11 @@ export interface GetDiscoverPostsResponseDto {
 export interface DiscoverPostsRequestDto {
   pagination: PaginationQueryDto;
   query: DiscoverPostsQueryDto;
+}
+
+export interface UpdatePostVisibilityRequestDto {
+  postId: string;
+  data: UpdatePostVisibilityDto;
 }
 
 export interface TrendingHashtagDto {

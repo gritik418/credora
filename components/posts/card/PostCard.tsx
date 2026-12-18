@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 
-import type { Post } from "@/features/post/post.interface";
+import type { Post, PostVisibility } from "@/features/post/post.interface";
 import {
   DiscoverPostsType,
   PostReactionType,
@@ -42,6 +42,7 @@ import PostOptionsPortal from "./PostOptionsPortal";
 import {
   useArchivePostMutation,
   useMovePostToTrashMutation,
+  useUpdatePostVisibilityMutation,
 } from "@/features/post/post.api";
 
 interface Props {
@@ -104,8 +105,8 @@ const PostCard = ({ post }: Props) => {
     useRemovePostReactionMutation();
 
   const [movePostToTrash] = useMovePostToTrashMutation();
-
   const [archivePost] = useArchivePostMutation();
+  const [updatePostVisibility] = useUpdatePostVisibilityMutation();
 
   const reactionCount = post._count?.reactions ?? 0;
   const commentCount = post?._count?.comments ?? 0;
@@ -282,6 +283,35 @@ const PostCard = ({ post }: Props) => {
     }
   };
 
+  const handleUpdatePostVisibility = async (
+    postId: string,
+    visibility: PostVisibility,
+  ) => {
+    try {
+      if (!postId) return;
+
+      const result = await updatePostVisibility({
+        postId,
+        data: { visibility },
+      }).unwrap();
+
+      if (result.success) {
+        toast.success(
+          result.message || "Post visibility updated successfully.",
+        );
+      } else {
+        toast.error(result.message || "Failed to update post visibility.");
+      }
+    } catch (error: any) {
+      if (error.status === "FETCH_ERROR") {
+        toast.error("Network Error. Please check your connection.");
+        return;
+      }
+
+      toast.error(error?.data?.message || "Something went wrong.");
+    }
+  };
+
   if (!user) return null;
 
   return (
@@ -332,26 +362,24 @@ const PostCard = ({ post }: Props) => {
             </div>
           </div>
 
-          <PostOptionsPortal
-            visibility={post.visibility}
-            commentPermission={post.commentPermission}
-            onVisibilityChange={
-              (value) => {}
-              // handleUpdatePost({
-              //   postId: post.id,
-              //   visibility: value,
-              // })
-            }
-            onCommentPermissionChange={
-              (value) => {}
-              // handleUpdatePost({
-              //   postId: post.id,
-              //   commentPermission: value,
-              // })
-            }
-            onArchive={() => handleArchive(post.id)}
-            onMoveToTrash={() => handleMoveToTrash(post.id)}
-          />
+          {post.authorId === user.id ? (
+            <PostOptionsPortal
+              visibility={post.visibility}
+              commentPermission={post.commentPermission}
+              onVisibilityChange={(value) => {
+                handleUpdatePostVisibility(post.id, value);
+              }}
+              onCommentPermissionChange={
+                (value) => {}
+                // handleUpdatePost({
+                //   postId: post.id,
+                //   commentPermission: value,
+                // })
+              }
+              onArchive={() => handleArchive(post.id)}
+              onMoveToTrash={() => handleMoveToTrash(post.id)}
+            />
+          ) : null}
         </div>
 
         {/* Post type and status */}
