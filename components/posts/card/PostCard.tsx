@@ -39,6 +39,7 @@ import {
   useRemovePostReactionMutation,
 } from "@/features/post-reaction/post-reaction.api";
 import PostOptionsPortal from "./PostOptionsPortal";
+import { useMovePostToTrashMutation } from "@/features/post/post.api";
 
 interface Props {
   post: Post;
@@ -98,6 +99,9 @@ const PostCard = ({ post }: Props) => {
 
   const [removeReaction, { isLoading: isRemovingReaction }] =
     useRemovePostReactionMutation();
+
+  const [movePostToTrash, { isLoading: isMovingPostToTrash }] =
+    useMovePostToTrashMutation();
 
   const reactionCount = post._count?.reactions ?? 0;
   const commentCount = post?._count?.comments ?? 0;
@@ -232,6 +236,27 @@ const PostCard = ({ post }: Props) => {
     }
   };
 
+  const handleMoveToTrash = async (postId: string) => {
+    try {
+      if (!postId) return;
+
+      const result = await movePostToTrash(postId).unwrap();
+
+      if (result.success) {
+        toast.success(result.message || "Post moved to trash successfully.");
+      } else {
+        toast.error(result.message || "Failed to move post to trash.");
+      }
+    } catch (error: any) {
+      if (error.status === "FETCH_ERROR") {
+        toast.error("Network Error. Please check your connection.");
+        return;
+      }
+
+      toast.error(error?.data?.message || "Something went wrong.");
+    }
+  };
+
   if (!user) return null;
 
   return (
@@ -300,7 +325,7 @@ const PostCard = ({ post }: Props) => {
               // })
             }
             onArchive={() => {}}
-            onDelete={() => {}}
+            onMoveToTrash={() => handleMoveToTrash(post.id)}
           />
         </div>
 
@@ -378,7 +403,10 @@ const PostCard = ({ post }: Props) => {
                 {Object.entries(post.reactions ?? {})
                   .filter(([_, value]) => value > 0)
                   .map(([key, value]) => (
-                    <span className="mr-2 flex gap-2 rounded-full bg-gray-100/10 px-2 py-1">
+                    <span
+                      key={key}
+                      className="mr-2 flex gap-2 rounded-full bg-gray-100/10 px-2 py-1"
+                    >
                       {reactionIcons[key as PostReactionType]} {value}
                     </span>
                   ))}

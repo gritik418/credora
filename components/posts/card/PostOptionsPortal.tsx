@@ -29,7 +29,7 @@ interface Props {
   onCommentPermissionChange: (value: PostCommentPermission) => void;
 
   onArchive?: () => void;
-  onDelete?: () => void;
+  onMoveToTrash?: () => void;
 }
 
 const visibilityOptions = [
@@ -77,7 +77,7 @@ export default function PostOptionsPortal({
   onVisibilityChange,
   onCommentPermissionChange,
   onArchive,
-  onDelete,
+  onMoveToTrash,
 }: Props) {
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
@@ -189,7 +189,7 @@ export default function PostOptionsPortal({
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition hover:bg-white/5"
+      className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left transition hover:bg-white/5"
     >
       {Icon && <Icon size={17} className="shrink-0 text-white/60" />}
 
@@ -375,13 +375,13 @@ export default function PostOptionsPortal({
               />
             )}
 
-            {onDelete && (
+            {onMoveToTrash && (
               <OptionRow
                 icon={Trash2}
-                label="Delete post"
+                label="Move to trash"
                 onClick={() => {
+                  onMoveToTrash();
                   close();
-                  onDelete();
                 }}
               />
             )}

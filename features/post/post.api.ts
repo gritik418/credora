@@ -1,5 +1,6 @@
 import baseApi from "@/store/api/base-api";
 import {
+  BasePostResponseDto,
   CreatePostResponseDto,
   DiscoverPostsRequestDto,
   GetDiscoverPostsResponseDto,
@@ -51,6 +52,13 @@ const postApi = baseApi.injectEndpoints({
         return { url: "/posts/discover", params };
       },
     }),
+    movePostToTrash: build.mutation<BasePostResponseDto, string>({
+      query: (postId) => ({
+        url: `/posts/${postId}/trash`,
+        method: "PATCH",
+      }),
+      invalidatesTags: ["Post"],
+    }),
   }),
 });
 
@@ -58,6 +66,7 @@ export const {
   useDiscoverPostsQuery,
   useCreatePostMutation,
   useGetPublicPostsQuery,
+  useMovePostToTrashMutation,
   useGetTrendingHashtagsQuery,
 } = postApi;
 

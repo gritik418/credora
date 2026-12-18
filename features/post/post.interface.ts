@@ -4,6 +4,11 @@ import {
 } from "@/common/interfaces/pagination.interface";
 import DiscoverPostsQueryDto from "./dto/discover-posts-query.dto";
 
+export interface BasePostResponseDto {
+  success: boolean;
+  message: string;
+}
+
 export interface GetPublicPostsResponseDto {
   success: boolean;
   message: string;
