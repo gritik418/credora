@@ -39,7 +39,10 @@ import {
   useRemovePostReactionMutation,
 } from "@/features/post-reaction/post-reaction.api";
 import PostOptionsPortal from "./PostOptionsPortal";
-import { useMovePostToTrashMutation } from "@/features/post/post.api";
+import {
+  useArchivePostMutation,
+  useMovePostToTrashMutation,
+} from "@/features/post/post.api";
 
 interface Props {
   post: Post;
@@ -100,8 +103,9 @@ const PostCard = ({ post }: Props) => {
   const [removeReaction, { isLoading: isRemovingReaction }] =
     useRemovePostReactionMutation();
 
-  const [movePostToTrash, { isLoading: isMovingPostToTrash }] =
-    useMovePostToTrashMutation();
+  const [movePostToTrash] = useMovePostToTrashMutation();
+
+  const [archivePost] = useArchivePostMutation();
 
   const reactionCount = post._count?.reactions ?? 0;
   const commentCount = post?._count?.comments ?? 0;
@@ -257,6 +261,27 @@ const PostCard = ({ post }: Props) => {
     }
   };
 
+  const handleArchive = async (postId: string) => {
+    try {
+      if (!postId) return;
+
+      const result = await archivePost(postId).unwrap();
+
+      if (result.success) {
+        toast.success(result.message || "Post archived successfully.");
+      } else {
+        toast.error(result.message || "Failed to archive post.");
+      }
+    } catch (error: any) {
+      if (error.status === "FETCH_ERROR") {
+        toast.error("Network Error. Please check your connection.");
+        return;
+      }
+
+      toast.error(error?.data?.message || "Something went wrong.");
+    }
+  };
+
   if (!user) return null;
 
   return (
@@ -324,7 +349,7 @@ const PostCard = ({ post }: Props) => {
               //   commentPermission: value,
               // })
             }
-            onArchive={() => {}}
+            onArchive={() => handleArchive(post.id)}
             onMoveToTrash={() => handleMoveToTrash(post.id)}
           />
         </div>

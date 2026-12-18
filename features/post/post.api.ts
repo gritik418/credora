@@ -59,6 +59,13 @@ const postApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Post"],
     }),
+    archivePost: build.mutation<BasePostResponseDto, string>({
+      query: (postId) => ({
+        url: `/posts/${postId}/archive`,
+        method: "PATCH",
+      }),
+      invalidatesTags: ["Post"],
+    }),
   }),
 });
 
@@ -66,6 +73,7 @@ export const {
   useDiscoverPostsQuery,
   useCreatePostMutation,
   useGetPublicPostsQuery,
+  useArchivePostMutation,
   useMovePostToTrashMutation,
   useGetTrendingHashtagsQuery,
 } = postApi;
